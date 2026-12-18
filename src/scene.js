@@ -23,16 +23,16 @@ export const POSE_COUNT=POSES.length;
 const PROFILES = Object.freeze({
   portrait: { background:caféPortrait, width:941, height:1672, amy:{
     standingLeft:{source:'bubblegum', x:313, feet:1365, height:755},
-    vendingLeft:{source:'vending', x:356, feet:865, height:355, flip:true},
-    aisle:{source:'bubblegum', x:471, feet:975, height:320},
+    vendingLeft:{source:'vending', x:340, feet:935, height:475, flip:true},
+    aisle:{source:'bubblegum', x:471, feet:1118, height:620},
   }, mia:{
     standingRight:{source:'sunglasses', x:630, feet:1430, height:820},
     deskRight:{source:'lean', x:713, feet:1286, height:680, flip:true},
   }},
   desktop: { background:caféLandscape, width:1672, height:941, amy:{
     standingLeft:{source:'bubblegum', x:646, feet:793, height:389},
-    vendingLeft:{source:'vending', x:645, feet:634, height:253, flip:true},
-    aisle:{source:'bubblegum', x:836, feet:697, height:275},
+    vendingLeft:{source:'vending', x:653, feet:664, height:296, flip:true},
+    aisle:{source:'bubblegum', x:836, feet:733, height:329},
   }, mia:{
     standingRight:{source:'sunglasses', x:1039, feet:841, height:417},
     deskRight:{source:'lean', x:1152, feet:764, height:360, flip:true},

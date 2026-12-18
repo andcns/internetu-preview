@@ -3,7 +3,7 @@ import {styleMonitor} from './monitor.js';
 import {createRenderer} from './renderer.js?v=poses1';
 import {createEditor} from './editor.js?v=orientation1';
 import {frameFor,artworkFor,initialImage,portraitMedia,profileForOrientation} from './framing.js?v=orientation1';
-import {createSceneController} from './scene.js?v=sides1';
+import {createSceneController} from './scene.js?v=depth1';
 const $=id=>document.getElementById(id);
 const stage=$('stage'), monitor=$('monitor'), canvas=$('display'), fallback=$('fallback');
 const compare=$('compare'), clean=$('clean'), fullscreen=$('fullscreen'), restore=$('restore');
