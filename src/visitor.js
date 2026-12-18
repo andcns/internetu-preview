@@ -1,4 +1,4 @@
-import {createFlicker,readFlickerOverride} from './flicker.js?v=4';
+import {createFlicker,readFlickerOverride} from './flicker.js?v=5';
 import {createRenderer} from './renderer.js';
 import {styleMonitor} from './monitor.js';
 import {readProfileValues} from './parameters.js?v=flicker3';

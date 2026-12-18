@@ -5,6 +5,8 @@ export function createFlicker(screen,{
   requestFrame=requestAnimationFrame,cancelFrame=cancelAnimationFrame
 }={}){
   const doc=screen.ownerDocument;
+  // Do not let the universal reduced-motion transition rule interpolate this pulse.
+  screen.style.transitionProperty='none';
   let timer, frame, strength=0, min=6, max=12, lastPulse=-Infinity, previewPending=false;
   function clearPulse(){
     if(frame!==undefined){cancelFrame(frame);frame=undefined;}
