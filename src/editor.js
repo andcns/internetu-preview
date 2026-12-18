@@ -1,6 +1,6 @@
-import {PROFILE_GROUPS,profileName,normalise,encodePreset,decodePreset,cleanName,MAX_PRESET_BYTES,storageKeyForProfile} from './parameters.js?v=flicker1';
+import {PROFILE_GROUPS,profileName,normalise,encodePreset,decodePreset,cleanName,MAX_PRESET_BYTES,storageKeyForProfile} from './parameters.js?v=flicker2';
 
-export {STORAGE_KEY,storageKeyForProfile,readProfileValues} from './parameters.js?v=flicker1';
+export {STORAGE_KEY,storageKeyForProfile,readProfileValues} from './parameters.js?v=flicker2';
 let editorCount=0;
 const node=(tag,c,text)=>{
   const element=document.createElement(tag);
@@ -34,7 +34,7 @@ function readStorage(storageKey,normaliseValues,defaults){
   }
 }
 
-export function createEditor({root,profile='desktop',defaults:overrides,onChange=()=>{},onGlitch=()=>{}}){
+export function createEditor({root,profile='desktop',defaults:overrides,onChange=()=>{},onGlitch=()=>{},onFlicker=()=>{}}){
   const mode=profileName(profile);
   const profileLabel=mode==='mobile'?'Mobile':'PC';
   const storageKey=storageKeyForProfile(mode);
@@ -272,6 +272,13 @@ export function createEditor({root,profile='desktop',defaults:overrides,onChange
     const reset=button('Reset category');
     listen(reset,'click',()=>apply(Object.fromEntries([[group.key,defaults[group.key]],...group.params.map(p=>[p.key,defaults[p.key]])])));
     groupActions.append(reset);
+    if(group.key==='flickerEnabled'){
+      const trigger=button('Preview flicker','crt-small crt-trigger');
+      const status=node('p','crt-category-description');
+      status.setAttribute('role','status');
+      listen(trigger,'click',()=>{status.textContent=onFlicker()||'';});
+      groupActions.append(trigger,status);
+    }
     if(group.key==='glitchEnabled'){
       const trigger=button('Trigger glitch','crt-small crt-trigger');
       listen(trigger,'click',()=>{

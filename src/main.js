@@ -1,7 +1,7 @@
-import {createFlicker} from './flicker.js';
+import {createFlicker} from './flicker.js?v=2';
 import {styleMonitor} from './monitor.js';
 import {createRenderer} from './renderer.js';
-import {createEditor} from './editor.js?v=flicker1';
+import {createEditor} from './editor.js?v=flicker2';
 import {frameFor,artworkFor,initialImage,phoneMedia} from './framing.js';
 import {createSceneController} from './scene.js?v=character-scale';
 const $=id=>document.getElementById(id);
@@ -35,6 +35,10 @@ function activate(next){
  $('editor').replaceChildren();
  editor=createEditor({root:$('editor'),profile,onChange(v){values=v;render()},onGlitch(){
   if(!before&&!preference.matches)renderer.glitch();
+ },onFlicker(){
+  if(preference.matches)return 'Preview is off while your device uses Reduce Motion.';
+  if(before)return 'Switch off Before to preview the flicker.';
+  return flicker.preview()?'Previewed one flicker.':'Turn Flicker on, set a strength above zero, and wait a moment between previews.';
  }});
  values=editor.getValues();
  for(const [key,button] of Object.entries(profiles))button.setAttribute('aria-pressed',String(key===profile));

@@ -1,6 +1,6 @@
 // A single brief dim-and-recover pulse, independent of signal glitches.
 export function createFlicker(screen,{
-  random=Math.random,setTimer=setTimeout,clearTimer=clearTimeout
+  random=Math.random,setTimer=setTimeout,clearTimer=clearTimeout,now=()=>performance.now()
 }={}){
   const doc=screen.ownerDocument;
   const shade=doc.createElement('i');
@@ -12,30 +12,42 @@ export function createFlicker(screen,{
   });
   screen.append(shade);
 
-  let timer, pulse, strength=0, min=6, max=12;
+  let timer, pulse, strength=0, min=6, max=12, lastPulse=-Infinity;
   function stop(){
     if(timer!==undefined){clearTimer(timer);timer=undefined;}
     pulse?.cancel();
     pulse=undefined;
   }
+  function canPlay(){
+    return Boolean(strength&&!doc.hidden&&shade.animate);
+  }
+  function play(){
+    pulse?.cancel();
+    lastPulse=now();
+    pulse=shade.animate([
+      {opacity:0,offset:0},
+      {opacity:strength/100,offset:.10},
+      {opacity:strength/100,offset:.40},
+      {opacity:0,offset:1}
+    ],{duration:250});
+  }
   function schedule(){
-    if(!strength||doc.hidden||!shade.animate)return;
+    if(!canPlay())return;
     timer=setTimer(()=>{
       timer=undefined;
-      if(doc.hidden||!strength)return;
-      pulse?.cancel();
-      pulse=shade.animate([
-        {opacity:0,offset:0},
-        {opacity:strength/100,offset:.16},
-        {opacity:strength*.25/100,offset:.56},
-        {opacity:0,offset:1}
-      ],{duration:165});
+      if(!canPlay())return;
+      play();
       schedule();
     },1000*(min+(max-min)*random()));
   }
   doc.addEventListener('visibilitychange',()=>{stop();schedule();});
 
   return {
+    preview(){
+      if(!canPlay()||now()-lastPulse<2000)return false;
+      stop();play();schedule();
+      return true;
+    },
     update(values,{compare=false,reducedMotion=false}={}){
       const s=compare||reducedMotion||!values.flickerEnabled?0:values.flickerStrength;
       const low=Math.min(values.flickerMinInterval,values.flickerMaxInterval);

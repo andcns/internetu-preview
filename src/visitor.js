@@ -1,7 +1,7 @@
-import {createFlicker} from './flicker.js';
+import {createFlicker} from './flicker.js?v=2';
 import {createRenderer} from './renderer.js';
 import {styleMonitor} from './monitor.js';
-import {readProfileValues} from './parameters.js?v=flicker1';
+import {readProfileValues} from './parameters.js?v=flicker2';
 import {frameFor,artworkFor,initialImage,phoneMedia} from './framing.js';
 import {createSceneController} from './scene.js?v=character-scale';
 const monitor=document.querySelector('#monitor');

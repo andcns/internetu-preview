@@ -45,7 +45,7 @@ export const GROUPS = [
     range('reflectionIntensity','Reflection intensity',.14,0,.65), range('reflectionSoftness','Reflection softness',.67),
   ],'Dirt and reflection sit on the glass, not in the café.'),
   group('flickerEnabled','Flicker',[
-    range('flickerStrength','Flicker strength',5,0,12,1,'%'),
+    range('flickerStrength','Flicker strength',9,0,15,1,'%'),
     range('flickerMinInterval','Minimum interval',6,2,60,1,'s'),
     range('flickerMaxInterval','Maximum interval',12,2,60,1,'s'),
   ],'A brief dip in brightness at random intervals between the two values. Off with reduced motion.'),
