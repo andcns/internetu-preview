@@ -1,7 +1,7 @@
-import {createFlicker,readFlickerOverride,saveFlickerOverride} from './flicker.js?v=poses1';
+import {createFlicker,readFlickerOverride,saveFlickerOverride} from './flicker.js?v=double1';
 import {styleMonitor} from './monitor.js';
 import {createRenderer} from './renderer.js?v=poses1';
-import {createEditor} from './editor.js?v=poses1';
+import {createEditor} from './editor.js?v=double1';
 import {frameFor,artworkFor,initialImage,phoneMedia} from './framing.js';
 import {createSceneController} from './scene.js?v=poses1';
 const $=id=>document.getElementById(id);

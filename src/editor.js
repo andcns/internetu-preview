@@ -1,6 +1,6 @@
-import {PROFILE_GROUPS,profileName,normalise,encodePreset,decodePreset,cleanName,MAX_PRESET_BYTES,storageKeyForProfile} from './parameters.js?v=poses1';
+import {PROFILE_GROUPS,profileName,normalise,encodePreset,decodePreset,cleanName,MAX_PRESET_BYTES,storageKeyForProfile} from './parameters.js?v=double1';
 
-export {STORAGE_KEY,storageKeyForProfile,readProfileValues} from './parameters.js?v=poses1';
+export {STORAGE_KEY,storageKeyForProfile,readProfileValues} from './parameters.js?v=double1';
 let editorCount=0;
 const node=(tag,c,text)=>{
   const element=document.createElement(tag);

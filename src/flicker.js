@@ -1,4 +1,4 @@
-// Dim the actual screen, not an overlay. Drive opacity-independent brightness
+// Dim the actual screen, not an overlay. Drive the two dips
 // from frame timestamps so mobile browsers do not need Web Animations support.
 export function createFlicker(screen,{
   onPulse=()=>{},random=Math.random,setTimer=setTimeout,clearTimer=clearTimeout,now=()=>performance.now(),
@@ -23,18 +23,27 @@ export function createFlicker(screen,{
   function play(sample=false){
     clearPulse();
     const start=lastPulse=now();
-    const peak=(sample?Math.max(strength,18):strength)/100;
-    const hold=sample?310:65, width=sample?495:190;
+    const level=sample?Math.max(strength,18):strength;
+    const depth=.75*level/(level+5); // At most 60% dimmer; never brighten above baseline.
+    const firstEnd=46, secondStart=92, secondEnd=147, duration=580;
+    let swapped=false, delayed=0;
     function tick(){
       frame=undefined;
-      const elapsed=now()-start;
-      if(!canPlay()||elapsed>=width){screen.style.removeProperty('filter');return;}
-      const envelope=elapsed<hold?1:1-(elapsed-hold)/(width-hold);
-      screen.style.filter='brightness('+(1-peak*envelope)+')';
+      if(!canPlay()){screen.style.removeProperty('filter');return;}
+      let elapsed=now()-start-delayed;
+      const isSwap=!swapped&&elapsed>=secondStart;
+      if(isSwap){
+        // Start the second dip on a real paint even if a slow phone missed its first frame.
+        delayed=elapsed-secondStart;elapsed=secondStart;
+      }
+      if(elapsed>=duration){screen.style.removeProperty('filter');return;}
+      const t=Math.max(0,(elapsed-secondEnd)/(duration-secondEnd));
+      const envelope=elapsed<firstEnd?1:elapsed<secondStart?0:1-t*t*(3-2*t);
+      screen.style.filter='brightness('+(1-depth*envelope).toFixed(3)+')';
+      if(isSwap){swapped=true;onPulse();}
       frame=requestFrame(tick);
     }
     tick();
-    onPulse();
   }
   function schedule(){
     if(!canPlay())return;
