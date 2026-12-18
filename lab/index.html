@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#121213">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="INTERNETU.exe CRT Lab, an art-direction workbench.">
+<title>INTERNETU.exe · CRT Lab</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../src/lab.css?v=profiles1">
+<link rel="stylesheet" href="../src/editor.css?v=profiles1">
+<script type="module" src="../src/main.js?v=character-scale"></script>
+</head>
+<body>
+<header class="topbar" id="topbar">
+  <div class="brand"><span class="id-icon" aria-hidden="true">▥</span><div><div class="name">INTERNETU<span>.exe</span></div><div class="brand-note">ART DIRECTION WORKSTATION</div></div></div>
+  <div class="lab-links"><span class="tag">CRT LAB <b>v0.1</b></span><a class="visit-link" href="../">Visitor view <span aria-hidden="true">↗</span></a></div>
+</header>
+<main class="workspace" id="lab">
+ <section class="preview" aria-labelledby="preview-title">
+  <div class="preview-header">
+    <div><div class="eyebrow"><span></span> CHANNEL 01 / CAFÉ</div><h1 id="preview-title">CRT Lab</h1></div>
+    <div class="actions" aria-label="Preview controls">
+      <button id="compare" type="button" aria-pressed="false" title="Compare the filtered CRT with the original illustration">Before / after</button>
+      <button id="clean" type="button" aria-pressed="false">Clean preview</button>
+      <button id="fullscreen" type="button">Fullscreen</button>
+    </div>
+  </div>
+  <div class="stage" id="stage" aria-label="CRT preview">
+    <div class="monitor" id="monitor">
+      <div class="well"><div class="screen" id="screen" role="img" aria-label="Illustrated Romanian internet café with rows of computers, central aisle, coffee table and vending machines.">
+        <img id="fallback" class="picture" src="../assets/cafe.webp" alt="Illustrated Romanian internet café with two rows of computers framing a central aisle, a coffee table and twin vending machines.">
+        <canvas id="display" aria-hidden="true"></canvas><i class="fx-lite" aria-hidden="true"></i>
+      </div></div>
+      <footer class="monitor-footer" aria-hidden="true">
+        <span class="monitor-brand">INTERNETU <small>COLOR DISPLAY</small></span><span class="vent"></span><span class="led"></span>
+      </footer>
+    </div>
+    <div class="preview-return"><button id="restore" type="button">Back to controls <span aria-hidden="true">Esc</span></button></div>
+  </div>
+  <div class="preview-meta"><span><i></i> <span id="status" role="status">Loading preview</span></span><span id="aspect"></span><span>CAFÉ / TEMPORARY ARTWORK</span></div>
+  <p class="subtle">Tune the display without touching the scene. Your settings stay in this browser.</p>
+ </section>
+ <aside class="toolbox" aria-labelledby="editor-title">
+  <h2 class="visually-hidden" id="editor-title">Visual toolbox</h2>
+  <div class="profiles" aria-label="CRT control profile">
+    <button id="profile-desktop" type="button" aria-pressed="false">PC</button>
+    <button id="profile-mobile" type="button" aria-pressed="false">Mobile</button>
+  </div>
+  <p class="profile-note" id="profile-note"></p>
+  <div id="editor"></div>
+  <noscript>Enable JavaScript to adjust the display. The original illustration is still visible.</noscript>
+ </aside>
+</main>
+</body>
+</html>

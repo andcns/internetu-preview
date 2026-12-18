@@ -1,2 +1,7 @@
-# internetu-preview
-Public deployment of the INTERNETU.exe website and CRT Lab
+# INTERNETU.exe
+
+Live website: https://andcns.github.io/internetu-preview/
+
+CRT Lab: https://andcns.github.io/internetu-preview/lab/
+
+This repo contains only the files deployed to GitHub Pages.
