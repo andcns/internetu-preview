@@ -11,17 +11,59 @@ const ALT_URLS = {
   vending:new URL('../assets/amy-vending.webp',import.meta.url).href,
   lean:new URL('../assets/mia-desk.webp',import.meta.url).href,
 };
-const POSES=Object.freeze([0,1,3,2]); // Gray code: one character changes on each beat.
+// One actor moves per beat. The back of the aisle gives the actors a
+// passing position so they can trade sides without ever sharing a slot.
+const POSES=Object.freeze([
+  ['standingLeft','standingRight'], ['vendingLeft','standingRight'], ['vendingLeft','deskRight'],
+  ['aisle','deskRight'], ['aisle','deskLeft'], ['standingRight','deskLeft'],
+  ['standingRight','standingLeft'], ['vendingRight','standingLeft'], ['vendingRight','deskLeft'],
+  ['aisle','deskLeft'], ['aisle','deskRight'], ['standingLeft','deskRight'],
+]);
+export const POSE_COUNT=POSES.length;
 const PROFILES = Object.freeze({
-  portrait: { background:caféPortrait, width:941, height:1672, figures:[
-    { source:'bubblegum', x:313, feet:1365, height:755, alternate:{source:'vending',x:356,feet:865,height:355} },
-    { source:'sunglasses', x:630, feet:1430, height:820, alternate:{source:'lean',x:713,feet:1286,height:680} },
-  ] },
-  desktop: { background:caféLandscape, width:1672, height:941, figures:[
-    { source:'bubblegum', x:646, feet:793, height:389, alternate:{source:'vending',x:645,feet:634,height:253} },
-    { source:'sunglasses', x:1039, feet:841, height:417, alternate:{source:'lean',x:1152,feet:764,height:360} },
-  ] },
+  portrait: { background:caféPortrait, width:941, height:1672, amy:{
+    standingLeft:{source:'bubblegum', x:313, feet:1365, height:755},
+    vendingLeft:{source:'vending', x:356, feet:865, height:355, flip:true},
+    aisle:{source:'bubblegum', x:471, feet:975, height:320},
+  }, mia:{
+    standingRight:{source:'sunglasses', x:630, feet:1430, height:820},
+    deskRight:{source:'lean', x:713, feet:1286, height:680, flip:true},
+  }},
+  desktop: { background:caféLandscape, width:1672, height:941, amy:{
+    standingLeft:{source:'bubblegum', x:646, feet:793, height:389},
+    vendingLeft:{source:'vending', x:645, feet:634, height:253, flip:true},
+    aisle:{source:'bubblegum', x:836, feet:697, height:275},
+  }, mia:{
+    standingRight:{source:'sunglasses', x:1039, feet:841, height:417},
+    deskRight:{source:'lean', x:1152, feet:764, height:360, flip:true},
+  }},
 });
+
+// Measured visible alpha bounds, in the unflipped source image.
+const SPRITES={
+  bubblegum:{w:1024,h:1536,anchor:[525,1520],box:[259,5,716,1521],shoes:[[415,1516],[641,1516]]},
+  sunglasses:{w:1024,h:1536,anchor:[552,1527],box:[187,10,758,1528],shoes:[[432,1498],[704,1526]]},
+  vending:{w:1024,h:1536,anchor:[451,1524],box:[189,18,830,1527]},
+  lean:{w:944,h:1667,anchor:[431,1655],box:[105,9,652,1657]},
+};
+
+function reflected(actor,width){
+  return {...actor,x:width-actor.x,flip:!actor.flip};
+}
+
+function placements({width,amy,mia},pose){
+  const a=amy[pose[0]]??reflected(amy[pose[0].replace('Right','Left')],width);
+  const m=mia[pose[1]]??reflected(mia[pose[1].replace('Left','Right')],width);
+  return [a,m];
+}
+
+export function actorBounds({source,x,feet,height,flip}){
+  const {h,anchor:[ax,ay],box:[left,top,right,bottom]}=SPRITES[source], scale=height/h;
+  return {
+    left:x+(flip?ax-right:left-ax)*scale, right:x+(flip?ax-left:right-ax)*scale,
+    top:feet+(top-ay)*scale, bottom:feet+(bottom-ay)*scale,
+  };
+}
 
 function loadImage(url) {
   return new Promise((resolve,reject)=>{
@@ -44,30 +86,15 @@ function shadow(ctx,x,y,w,h,alpha){
   ctx.restore();
 }
 
-function drawFigure(ctx,img,{source,x,feet,height}){
-  if(source==='vending'||source==='lean'){
-    const lean=source==='lean', scale=height/img.naturalHeight;
-    const sx=lean?431:451, sy=lean?1655:1524;
-    const width=img.naturalWidth*scale;
-    shadow(ctx,x,feet,height*.18,height*.030,.33);
-    ctx.save();
-    ctx.filter=lean?'brightness(.90) saturate(.91)':'brightness(.88) saturate(.90)';
-    ctx.translate(x,feet);
-    ctx.scale(-1,1); // Alternate art faces the props in this composition.
-    ctx.drawImage(img,-sx*scale,-sy*scale,width,height);
-    ctx.restore();
-    return;
-  }
-  // Positions below identify the exact shoe contact points in the source frame,
-  // so left and right feet keep separate shadows at their own floor depth.
-  const scale=height/1536, dark=source==='sunglasses';
-  const baseX=x-(dark?552:525)*scale, baseY=feet-(dark?1527:1520)*scale;
-  shadow(ctx,x+6,feet+2,height*.21,height*.038,.37);
-  const shoes=dark?[[432,1498],[704,1526]]:[[415,1516],[641,1516]];
-  for(const [sx,sy] of shoes) shadow(ctx,baseX+sx*scale,baseY+sy*scale,height*.046,height*.012,.58);
+function drawFigure(ctx,img,{source,x,feet,height,flip}){
+  const {w,h,anchor:[sx,sy],shoes}=SPRITES[source],scale=height/h,sign=flip?-1:1;
+  shadow(ctx,x,feet,height*.19,height*.035,.36);
+  for(const [px,py] of shoes??[])shadow(ctx,x+sign*(px-sx)*scale,feet+(py-sy)*scale,height*.046,height*.012,.58);
   ctx.save();
-  ctx.filter='brightness(.90) saturate(.91)';
-  ctx.drawImage(img,baseX,baseY,1024*scale,1536*scale);
+  ctx.filter=source==='vending'?'brightness(.88) saturate(.90)':'brightness(.90) saturate(.91)';
+  ctx.translate(x,feet);
+  ctx.scale(sign,1);
+  ctx.drawImage(img,-sx*scale,-sy*scale,w*scale,height);
   ctx.restore();
 }
 
@@ -75,11 +102,31 @@ const scaleValue=value=>typeof value==='number'&&Number.isFinite(value)
   ? Math.min(160,Math.max(50,Math.round(value))) : 100;
 
 export function scaledFigures(profile,values={},step=0){
-  const pose=POSES[step%POSES.length]??0;
-  return PROFILES[profile==='desktop'?'desktop':'portrait'].figures.map(({alternate,...actor},index)=>{
-    const variant=pose&(1<<index)?alternate:actor;
-    return {...variant,height:variant.height*scaleValue(index?values.miaScale:values.amyScale)/100};
-  });
+  const layout=PROFILES[profile==='desktop'?'desktop':'portrait'];
+  const wanted=[scaleValue(values.amyScale),scaleValue(values.miaScale)];
+  const figures=(pose,t)=>placements(layout,pose).map((actor,i)=>({
+    ...actor,height:actor.height*(50+(wanted[i]-50)*t)/100
+  }));
+  const gap=layout.width*.012;
+  function fits(t){
+    return POSES.every(pose=>{
+      const [a,b]=figures(pose,t).map(actorBounds);
+      return [a,b].every(x=>x.left>=gap&&x.right<=layout.width-gap&&x.top>=gap&&x.bottom<=layout.height-gap)
+        && (a.right+gap<=b.left||b.right+gap<=a.left||a.bottom+gap<=b.top||b.bottom+gap<=a.top);
+    });
+  }
+  // Apply a single cap for the full loop, so the other actor never resizes
+  // at a pose change. Ordinary scales stay exactly as authored.
+  let limit=1;
+  if(!fits(1)){
+    let low=0,high=1;
+    for(let i=0;i<14;i++){
+      const mid=(low+high)/2;
+      if(fits(mid))low=mid;else high=mid;
+    }
+    limit=low;
+  }
+  return figures(POSES[step%POSE_COUNT]??POSES[0],limit);
 }
 
 const images=new Map();
