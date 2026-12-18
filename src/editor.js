@@ -1,6 +1,6 @@
-import {PROFILE_GROUPS,profileName,normalise,encodePreset,decodePreset,cleanName,MAX_PRESET_BYTES,storageKeyForProfile} from './parameters.js?v=double1';
+import {PROFILE_GROUPS,profileName,normalise,encodePreset,decodePreset,cleanName,MAX_PRESET_BYTES,storageKeyForProfile} from './parameters.js?v=default1';
 
-export {STORAGE_KEY,storageKeyForProfile,readProfileValues} from './parameters.js?v=double1';
+export {STORAGE_KEY,storageKeyForProfile,readProfileValues} from './parameters.js?v=default1';
 let editorCount=0;
 const node=(tag,c,text)=>{
   const element=document.createElement(tag);
@@ -34,7 +34,7 @@ function readStorage(storageKey,normaliseValues,defaults){
   }
 }
 
-export function createEditor({root,profile='desktop',defaults:overrides,onChange=()=>{},onGlitch=()=>{},onFlicker=()=>{},flickerAllowed=false,onFlickerOverride=()=>{}}){
+export function createEditor({root,profile='desktop',defaults:overrides,onChange=()=>{},onGlitch=()=>{},onFlicker=()=>{}}){
   const mode=profileName(profile);
   const profileLabel=mode==='mobile'?'Mobile':'PC';
   const storageKey=storageKeyForProfile(mode);
@@ -273,16 +273,9 @@ export function createEditor({root,profile='desktop',defaults:overrides,onChange
     listen(reset,'click',()=>apply(Object.fromEntries([[group.key,defaults[group.key]],...group.params.map(p=>[p.key,defaults[p.key]])])));
     groupActions.append(reset);
     if(group.key==='flickerEnabled'){
-      const optIn=node('label','crt-category-description');
-      const allow=node('input','');
-      allow.type='checkbox';
-      allow.checked=flickerAllowed;
-      optIn.append(allow,document.createTextNode(' Allow flicker with Reduce Motion on'));
-      interior.append(optIn);
       const trigger=button('Preview flicker','crt-small crt-trigger');
       const status=node('p','crt-category-description');
       status.setAttribute('role','status');
-      listen(allow,'change',()=>{status.textContent=onFlickerOverride(allow.checked)||'';});
       listen(trigger,'click',()=>{status.textContent=onFlicker()||'';});
       groupActions.append(trigger,status);
     }

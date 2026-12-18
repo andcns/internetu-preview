@@ -1,7 +1,7 @@
-import {createFlicker,readFlickerOverride,saveFlickerOverride} from './flicker.js?v=double1';
+import {createFlicker} from './flicker.js?v=default1';
 import {styleMonitor} from './monitor.js';
 import {createRenderer} from './renderer.js?v=poses1';
-import {createEditor} from './editor.js?v=double1';
+import {createEditor} from './editor.js?v=default1';
 import {frameFor,artworkFor,initialImage,phoneMedia} from './framing.js';
 import {createSceneController} from './scene.js?v=poses1';
 const $=id=>document.getElementById(id);
@@ -9,7 +9,7 @@ const stage=$('stage'), monitor=$('monitor'), canvas=$('display'), fallback=$('f
 const compare=$('compare'), clean=$('clean'), fullscreen=$('fullscreen'), restore=$('restore');
 const preference=matchMedia('(prefers-reduced-motion: reduce)');
 const profiles={desktop:$('profile-desktop'),mobile:$('profile-mobile')};
-let before=false, cleanMode=false, refocus=null, values, editor, profile, flickerAllowed=false;
+let before=false, cleanMode=false, refocus=null, values, editor, profile;
 const initialProfile=matchMedia(phoneMedia).matches?'mobile':'desktop';
 const renderer=createRenderer({canvas,fallback,imageUrl:initialImage(initialProfile==='mobile'?'portrait':'desktop'),onStatus(state){
   monitor.classList.toggle('no-webgl',state==='fallback');
@@ -23,27 +23,19 @@ function render(){
  scene.update(art,p);
  styleMonitor(monitor,p,before,art==='portrait'?941/1672:1672/941);
  monitor.classList.toggle('profile-portrait',profile==='mobile'&&(before?art==='portrait':p.aspectRatio<1));
- $('aspect').textContent=(before?'SOURCE':p.aspectRatio.toFixed(2)+':1')+(preference.matches?' · REDUCED MOTION':'');
+ $('aspect').textContent=(before?'SOURCE':p.aspectRatio.toFixed(2)+':1')+(preference.matches?' · NOISE/GLITCH MOTION REDUCED':'');
  compare.setAttribute('aria-pressed',String(before));
  renderer.update(p,{compare:before,reducedMotion:preference.matches});
- flicker.update(p,{compare:before,reducedMotion:preference.matches&&!flickerAllowed});
+ flicker.update(p,{compare:before});
 }
 function activate(next){
  if(next===profile)return;
  editor?.destroy();
  profile=next;
- flickerAllowed=readFlickerOverride(profile);
  $('editor').replaceChildren();
  editor=createEditor({root:$('editor'),profile,onChange(v){values=v;render()},onGlitch(){
   if(!before&&!preference.matches)renderer.glitch();
- },flickerAllowed,onFlickerOverride(allowed){
-  flickerAllowed=allowed;
-  const saved=saveFlickerOverride(profile,allowed);
-  render();
-  if(!saved)return 'Browser storage is unavailable. This change only applies in this Lab tab.';
-  return allowed?'Opted in to flicker on this browser. Other effects still respect Reduce Motion.':'Flicker follows your device’s Reduce Motion setting.';
  },onFlicker(){
-  if(preference.matches&&!flickerAllowed)return 'Flicker is off with Reduce Motion. You can opt in using the checkbox above.';
   if(before)return 'Switch off Before to preview the flicker.';
   if(!flicker.preview())return 'Turn Flicker on, set a strength above zero, and wait a moment between previews.';
   const rect=monitor.getBoundingClientRect();

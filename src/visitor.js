@@ -1,7 +1,7 @@
-import {createFlicker,readFlickerOverride} from './flicker.js?v=double1';
+import {createFlicker} from './flicker.js?v=default1';
 import {createRenderer} from './renderer.js?v=poses1';
 import {styleMonitor} from './monitor.js';
-import {readProfileValues} from './parameters.js?v=double1';
+import {readProfileValues} from './parameters.js?v=default1';
 import {frameFor,artworkFor,initialImage,phoneMedia} from './framing.js';
 import {createSceneController} from './scene.js?v=poses1';
 const monitor=document.querySelector('#monitor');
@@ -25,7 +25,7 @@ function render(){
  document.body.classList.toggle('mobile-wide',profile==='mobile'&&values.orientation==='landscape');
  styleMonitor(monitor,values);
  renderer.update(values,{reducedMotion:motion.matches});
- flicker.update(values,{reducedMotion:motion.matches&&!readFlickerOverride(profile)});
+ flicker.update(values);
  scene.update(art,values);
 }
 motion.addEventListener('change',render);

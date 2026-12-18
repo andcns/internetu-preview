@@ -68,8 +68,8 @@ export function createFlicker(screen,{
       },500);
       return true;
     },
-    update(values,{compare=false,reducedMotion=false}={}){
-      const s=compare||reducedMotion||!values.flickerEnabled?0:values.flickerStrength;
+    update(values,{compare=false}={}){
+      const s=compare||!values.flickerEnabled?0:values.flickerStrength;
       const low=Math.min(values.flickerMinInterval,values.flickerMaxInterval);
       const high=Math.max(values.flickerMinInterval,values.flickerMaxInterval);
       if(s===strength&&low===min&&high===max)return;
@@ -77,20 +77,4 @@ export function createFlicker(screen,{
       stop();schedule();
     }
   };
-}
-
-const motionKey=profile=>'internetu.crt-flicker.allow-motion.'+(profile==='mobile'?'mobile':'desktop');
-
-export function readFlickerOverride(profile,storage){
-  try{return (storage??globalThis.localStorage).getItem(motionKey(profile))==='yes';}
-  catch{return false;}
-}
-
-export function saveFlickerOverride(profile,enabled,storage){
-  try{
-    const s=storage??globalThis.localStorage;
-    if(enabled)s.setItem(motionKey(profile),'yes');
-    else s.removeItem(motionKey(profile));
-    return true;
-  }catch{return false;}
 }
