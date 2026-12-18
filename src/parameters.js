@@ -44,6 +44,11 @@ export const GROUPS = [
     seed('dirtSeed','Dirt seed',20741), range('dustDensity','Dust density',.15),
     range('reflectionIntensity','Reflection intensity',.14,0,.65), range('reflectionSoftness','Reflection softness',.67),
   ],'Dirt and reflection sit on the glass, not in the café.'),
+  group('flickerEnabled','Flicker',[
+    range('flickerStrength','Flicker strength',5,0,12,1,'%'),
+    range('flickerMinInterval','Minimum interval',6,2,60,1,'s'),
+    range('flickerMaxInterval','Maximum interval',12,2,60,1,'s'),
+  ],'A brief dip in brightness at random intervals between the two values. Off with reduced motion.'),
   group('glitchEnabled','Glitches',[
     range('glitchFrequency','Frequency',0,0,8,.25,'/min'), range('glitchDuration','Duration',.35,.12,1.25,.01,'s'),
     range('glitchDisplacement','Horizontal displacement',.23,0,.8), range('glitchIntensity','Intensity',.34,0,.65),

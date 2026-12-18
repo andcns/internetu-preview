@@ -1,6 +1,7 @@
+import {createFlicker} from './flicker.js';
 import {styleMonitor} from './monitor.js';
 import {createRenderer} from './renderer.js';
-import {createEditor} from './editor.js?v=character-scale';
+import {createEditor} from './editor.js?v=flicker1';
 import {frameFor,artworkFor,initialImage,phoneMedia} from './framing.js';
 import {createSceneController} from './scene.js?v=character-scale';
 const $=id=>document.getElementById(id);
@@ -15,6 +16,7 @@ const renderer=createRenderer({canvas,fallback,imageUrl:initialImage(initialProf
   $('status').textContent={webgl:'WebGL signal',loading:'Loading signal',fallback:'Basic CRT · WebGL unavailable'}[state]??state;
 }});
 const scene=createSceneController(renderer);
+const flicker=createFlicker(canvas.closest('.screen'));
 function render(){
  if(!values)return;
  const p=frameFor(profile,values),art=artworkFor(profile,values);
@@ -24,6 +26,7 @@ function render(){
  $('aspect').textContent=(before?'SOURCE':p.aspectRatio.toFixed(2)+':1')+(preference.matches?' · REDUCED MOTION':'');
  compare.setAttribute('aria-pressed',String(before));
  renderer.update(p,{compare:before,reducedMotion:preference.matches});
+ flicker.update(p,{compare:before,reducedMotion:preference.matches});
 }
 function activate(next){
  if(next===profile)return;

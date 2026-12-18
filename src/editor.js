@@ -1,6 +1,6 @@
-import {PROFILE_GROUPS,profileName,normalise,encodePreset,decodePreset,cleanName,MAX_PRESET_BYTES,storageKeyForProfile} from './parameters.js?v=character-scale';
+import {PROFILE_GROUPS,profileName,normalise,encodePreset,decodePreset,cleanName,MAX_PRESET_BYTES,storageKeyForProfile} from './parameters.js?v=flicker1';
 
-export {STORAGE_KEY,storageKeyForProfile,readProfileValues} from './parameters.js?v=character-scale';
+export {STORAGE_KEY,storageKeyForProfile,readProfileValues} from './parameters.js?v=flicker1';
 let editorCount=0;
 const node=(tag,c,text)=>{
   const element=document.createElement(tag);
