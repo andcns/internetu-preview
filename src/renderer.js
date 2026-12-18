@@ -16,7 +16,7 @@ uniform vec2 uViewport, uCover;
 uniform vec4 uGeometry, uScan, uPhosphor, uSignal, uColour, uVignette, uGlass, uGlitch;
 uniform vec3 uTint, uAnimation;
 uniform vec2 uSeeds, uGlassExtra;
-uniform float uCompare;
+uniform float uCompare, uCoverFocusY;
 
 float hash21(vec2 v) {
   vec3 p = fract(vec3(v.xyx) * .1031);
@@ -35,7 +35,7 @@ vec2 curved(vec2 uv) {
     +uGeometry.z*dot(p,p));
   return .5+.5*q/(1.+uGeometry.w);
 }
-vec2 sceneUV(vec2 uv) { return .5+(uv-.5)*uCover; }
+vec2 sceneUV(vec2 uv) { return vec2(.5,uCoverFocusY)*(1.-uCover)+uv*uCover; }
 vec3 sourceAt(vec2 uv) { return texture2D(uScene, clamp(sceneUV(uv),0.,1.)).rgb; }
 float edge(float value, float range, float fade) {
   return 1.-smoothstep(range-fade, range+fade, value);
@@ -167,7 +167,7 @@ function makePass(canvas) {
   gl.enableVertexAttribArray(index);
   gl.vertexAttribPointer(index,2,gl.FLOAT,false,0,0);
   const uniforms = Object.fromEntries(Object.keys({
-    Scene:0,Viewport:0,Cover:0,Geometry:0,Scan:0,Phosphor:0,Signal:0,Colour:0,
+    Scene:0,Viewport:0,Cover:0,CoverFocusY:0,Geometry:0,Scan:0,Phosphor:0,Signal:0,Colour:0,
     Vignette:0,Glass:0,Glitch:0,Tint:0,Animation:0,Seeds:0,GlassExtra:0,Compare:0
   }).map(key=>[key,gl.getUniformLocation(program,'u'+key)]));
   gl.uniform1i(uniforms.Scene,0);
@@ -196,7 +196,7 @@ function geometry(v) {
 }
 
 /** Maps display UVs to a stable underlying artwork point, excluding transient glitches. */
-export function mapSceneUV(x,y,viewportAspect,sceneAspect,values={},compare=false) {
+export function mapSceneUV(x,y,viewportAspect,sceneAspect,values={},compare=false,coverFocusY=.5) {
   let u=x,w=y;
   if(x<0||x>1||y<0||y>1) return null;
   if(!compare) {
@@ -207,7 +207,7 @@ export function mapSceneUV(x,y,viewportAspect,sceneAspect,values={},compare=fals
     if(u<0||u>1||w<0||w>1) return null;
   }
   const [mx,my]=coverFactors(viewportAspect,sceneAspect);
-  return {x:.5+(u-.5)*mx,y:.5+(w-.5)*my};
+  return {x:.5*(1-mx)+u*mx,y:minmax(coverFocusY,0,1)*(1-my)+w*my};
 }
 
 function tintCss(hex) {
@@ -217,7 +217,7 @@ function tintCss(hex) {
 
 export function createRenderer({canvas,fallback,imageUrl,onStatus=()=>{}}) {
   let pass, scene, destroyed=false, raf=0, wake=0, lastFrame=0, force=true;
-  let v={}, compare=false, reducedMotion=false, glitchAt=-Infinity, glitchEvent=0;
+  let v={}, compare=false, reducedMotion=false, cropFocusY=.5, glitchAt=-Infinity, glitchEvent=0;
   let nextGlitch=Infinity;
   let img, sourceVersion=0, available=true;
   const now=()=>performance.now()/1000;
@@ -313,6 +313,7 @@ export function createRenderer({canvas,fallback,imageUrl,onStatus=()=>{}}) {
     gl.viewport(0,0,rw,rh);
     gl.uniform2f(u.Viewport,w,h);
     gl.uniform2fv(u.Cover,coverFactors(w/h,scene.aspect));
+    gl.uniform1f(u.CoverFocusY,cropFocusY);
     gl.uniform4fv(u.Geometry,geometry(v));
     const get=(k,def=0)=>Number.isFinite(Number(v[k]))?Number(v[k]):def;
     const on=key=>v[key]!==false;
@@ -361,10 +362,10 @@ export function createRenderer({canvas,fallback,imageUrl,onStatus=()=>{}}) {
   setSource(imageUrl);
   return {
     setSource,setPreparedSource,
-    update(values,{compare:raw=false,reducedMotion:reduce=false}={}){
+    update(values,{compare:raw=false,reducedMotion:reduce=false,coverFocusY=.5}={}){
       const scheduleChanged=values.glitchFrequency!==v.glitchFrequency || compare!==raw || reducedMotion!==reduce ||
         values.glitchEnabled!==v.glitchEnabled;
-      v=values;compare=raw;reducedMotion=reduce;
+      v=values;compare=raw;reducedMotion=reduce;cropFocusY=minmax(coverFocusY,0,1);
       if(scheduleChanged){nextGlitch=now()+stableSeconds();schedule();}
       if(!mayGlitch()) glitchAt=-Infinity;
       force=true;request();
@@ -374,7 +375,7 @@ export function createRenderer({canvas,fallback,imageUrl,onStatus=()=>{}}) {
       const rect=(scene?canvas:(fallback||canvas)).getBoundingClientRect();
       if(!rect.width||!rect.height)return null;
       return mapSceneUV((clientX-rect.left)/rect.width,(clientY-rect.top)/rect.height,
-        rect.width/rect.height,scene?.aspect||(img?.naturalWidth/img?.naturalHeight)||1,v,compare||!scene);
+        rect.width/rect.height,scene?.aspect||(img?.naturalWidth/img?.naturalHeight)||1,v,compare||!scene,cropFocusY);
     },
     destroy(){
       destroyed=true;

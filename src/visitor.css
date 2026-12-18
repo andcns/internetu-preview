@@ -11,7 +11,7 @@
 @media(max-width:420px){.room-caption{font-size:.68rem}.room-credit{text-align:left;padding-inline:5px}}
 
 /* Fill the phone with glass; keep a sliver of stationary plastic at the edge. */
-@media (orientation:portrait){
+@media (orientation:portrait), (orientation:landscape) and (max-height:560px){
  .visitor{background:#070807}
  .visitor .room{isolation:isolate;position:relative;width:100%;height:100vh;height:100dvh;max-width:none;margin:0;padding:0;text-align:left}
  .visitor .room-figure,.visitor .stage,.visitor .monitor,.visitor .well,.visitor .screen{
@@ -49,37 +49,19 @@
  }
 }
 
-/* Fit the complete landscape monitor below the browser chrome on sideways phones. */
+/* Same landscape scene and signal settings, cropped rather than shrunk or stretched. */
 @media (orientation:landscape) and (max-height:560px){
- .visitor .room{
-  width:100%;max-width:none;height:100vh;height:100dvh;display:grid;
-  grid-template-rows:auto minmax(0,1fr) auto;gap:6px;
-  padding:max(6px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
-    max(4px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+ .visitor .screen{--cover-focus-y:.82}
+ .visitor .picture{object-position:center calc(var(--cover-focus-y) * 100%)}
+ .visitor .room-title{top:calc(10px + env(safe-area-inset-top));left:calc(15px + env(safe-area-inset-left))}
+ .visitor .room-title .eyebrow{margin:0 0 5px;font-size:.60rem}
+ .visitor .room-title h1{font-size:clamp(1.35rem,7.5vh,2.7rem)}
+ .visitor .room-subtitle{margin-top:5px;font-size:.60rem}
+ .visitor .room-caption{bottom:calc(25px + env(safe-area-inset-bottom));left:calc(15px + env(safe-area-inset-left));font-size:.64rem}
+ .visitor .room-caption span{display:inline}.visitor .room-caption span+span{margin:0 0 0 7px}
+ .visitor .room-credit{bottom:calc(10px + env(safe-area-inset-bottom));left:calc(15px + env(safe-area-inset-left));font-size:.60rem}
+ .visitor .room::after{
+  background:linear-gradient(180deg,#070809d8,transparent 29%,transparent 71%,#070909d8),
+   linear-gradient(90deg,#08060950,transparent 44%);
  }
- .visitor .room-title{display:flex;align-items:baseline;justify-content:center;gap:10px}
- .visitor .room-title .eyebrow{display:none}
- .visitor .room-title h1{font-size:clamp(1rem,5vh,1.8rem);margin:0}
- .visitor .room-subtitle{font-size:clamp(.60rem,1.9vh,.75rem);margin:0}
- .visitor .room-figure{display:grid;min-height:0;grid-template-rows:minmax(0,1fr) auto;gap:4px}
- .visitor .stage{min-height:0;container-type:size}
- .visitor .monitor{
-  --compact-edge:min(var(--edge),2.7cqh);--compact-bevel:min(var(--bevel),1.6cqh);
-  --compact-trim:calc(2 * (var(--compact-edge) + var(--compact-bevel)) + 2px);
-  width:min(100%,calc(max(0px,100cqh - var(--compact-trim) - 13px) * var(--ratio) + var(--compact-trim)));
-  padding:var(--compact-edge);border-radius:min(var(--outer),7cqh);
- }
- .visitor .well{padding:var(--compact-bevel);border-radius:min(calc(var(--corner) + var(--compact-bevel)),6cqh)}
- .visitor .screen{border-radius:min(var(--corner),5cqh)}
- .visitor .monitor.bezel-off{--compact-trim:0px;width:min(100%,calc(100cqh * var(--ratio)));padding:0}
- .visitor .bezel-off .well{padding:0}
- .visitor .monitor-footer{height:13px;padding:3px 2px 0}
- .visitor .monitor-brand{font-size:8px}
- .visitor .vent{height:5px}.visitor .led{width:4px;height:4px}
- .visitor .room-caption{justify-content:center;gap:8px;margin:0;padding:0;border:0;font-size:.64rem}
- .visitor .room-credit{font-size:.64rem;margin:0;text-align:center}
-}
-@media (orientation:landscape) and (max-height:260px){
- .visitor .room{gap:3px}
- .visitor .room-subtitle{display:none}
 }
