@@ -3,7 +3,7 @@ import {createRenderer} from './renderer.js?v=bleed1';
 import {styleMonitor} from './monitor.js';
 import {readProfileValues} from './parameters.js?v=orientation1';
 import {frameFor,artworkFor,initialImage,portraitMedia,profileForOrientation} from './framing.js?v=orientation1';
-import {createSceneController} from './scene.js?v=depth1';
+import {createSceneController} from './scene.js?v=spots1';
 const monitor=document.querySelector('#monitor');
 const fallback=document.querySelector('#fallback');
 const canvas=document.querySelector('#display');

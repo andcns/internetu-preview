@@ -22,19 +22,19 @@ const POSES=Object.freeze([
 export const POSE_COUNT=POSES.length;
 const PROFILES = Object.freeze({
   portrait: { background:caféPortrait, width:941, height:1672, amy:{
-    standingLeft:{source:'bubblegum', x:313, feet:1365, height:755},
+    standingLeft:{source:'bubblegum', x:313, feet:1365, height:755, alternatives:[{x:294,feet:1260,height:682},{x:324,feet:1440,height:780}]},
     vendingLeft:{source:'vending', x:340, feet:935, height:475, flip:true},
-    aisle:{source:'bubblegum', x:471, feet:1118, height:620},
+    aisle:{source:'bubblegum', x:471, feet:1118, height:620, alternatives:[{x:465,feet:1090,height:602},{x:478,feet:1150,height:638}]},
   }, mia:{
-    standingRight:{source:'sunglasses', x:630, feet:1430, height:820},
+    standingRight:{source:'sunglasses', x:630, feet:1430, height:820, alternatives:[{x:655,feet:1120,height:625},{x:648,feet:1270,height:738}]},
     deskRight:{source:'lean', x:713, feet:1286, height:680, flip:true},
   }},
   desktop: { background:caféLandscape, width:1672, height:941, amy:{
-    standingLeft:{source:'bubblegum', x:646, feet:793, height:389},
+    standingLeft:{source:'bubblegum', x:646, feet:793, height:389, alternatives:[{x:665,feet:711,height:335},{x:605,feet:812,height:400}]},
     vendingLeft:{source:'vending', x:653, feet:664, height:296, flip:true},
-    aisle:{source:'bubblegum', x:836, feet:733, height:329},
+    aisle:{source:'bubblegum', x:836, feet:733, height:329, alternatives:[{x:822,feet:714,height:319},{x:854,feet:763,height:345}]},
   }, mia:{
-    standingRight:{source:'sunglasses', x:1039, feet:841, height:417},
+    standingRight:{source:'sunglasses', x:1039, feet:841, height:417, alternatives:[{x:1027,feet:693,height:318},{x:1054,feet:760,height:371}]},
     deskRight:{source:'lean', x:1152, feet:764, height:360, flip:true},
   }},
 });
@@ -51,10 +51,23 @@ function reflected(actor,width){
   return {...actor,x:width-actor.x,flip:!actor.flip};
 }
 
-function placements({width,amy,mia},pose){
-  const a=amy[pose[0]]??reflected(amy[pose[0].replace('Right','Left')],width);
-  const m=mia[pose[1]]??reflected(mia[pose[1].replace('Left','Right')],width);
-  return [a,m];
+const standingOptions=name=>name==='aisle'||name.startsWith('standing')?3:1;
+
+/** Roll only the character whose slot changes. Keep the other draw anchored. */
+export function chooseStandingSpots(step,previous=-1,old=[0,0],random=Math.random){
+  const pose=POSES[step]??POSES[0];
+  const before=POSES[previous];
+  return pose.map((name,i)=>before?.[i]===name?old[i]:Math.min(standingOptions(name)-1,Math.floor(random()*standingOptions(name))));
+}
+
+function placements({width,amy,mia},pose,spots){
+  return pose.map((name,i)=>{
+    const variants=i?mia:amy, mirrored=!variants[name];
+    const key=mirrored?(i?name.replace('Left','Right'):name.replace('Right','Left')):name;
+    const {alternatives,...base}=variants[key];
+    const placement={...base,...alternatives?.[spots[i]-1]};
+    return mirrored?reflected(placement,width):placement;
+  });
 }
 
 export function actorBounds({source,x,feet,height,flip}){
@@ -101,18 +114,23 @@ function drawFigure(ctx,img,{source,x,feet,height,flip}){
 const scaleValue=value=>typeof value==='number'&&Number.isFinite(value)
   ? Math.min(160,Math.max(50,Math.round(value))) : 100;
 
-export function scaledFigures(profile,values={},step=0){
+export function scaledFigures(profile,values={},step=0,spots=[0,0]){
   const layout=PROFILES[profile==='desktop'?'desktop':'portrait'];
   const wanted=[scaleValue(values.amyScale),scaleValue(values.miaScale)];
-  const figures=(pose,t)=>placements(layout,pose).map((actor,i)=>({
+  const figures=(pose,t,draw)=>placements(layout,pose,draw).map((actor,i)=>({
     ...actor,height:actor.height*(50+(wanted[i]-50)*t)/100
   }));
   const gap=layout.width*.012;
   function fits(t){
     return POSES.every(pose=>{
-      const [a,b]=figures(pose,t).map(actorBounds);
-      return [a,b].every(x=>x.left>=gap&&x.right<=layout.width-gap&&x.top>=gap&&x.bottom<=layout.height-gap)
-        && (a.right+gap<=b.left||b.right+gap<=a.left||a.bottom+gap<=b.top||b.bottom+gap<=a.top);
+      for(let left=0;left<standingOptions(pose[0]);left++){
+        for(let right=0;right<standingOptions(pose[1]);right++){
+          const [a,b]=figures(pose,t,[left,right]).map(actorBounds);
+          if([a,b].some(x=>x.left<gap||x.right>layout.width-gap||x.top<gap||x.bottom>layout.height-gap))return false;
+          if(!(a.right+gap<=b.left||b.right+gap<=a.left||a.bottom+gap<=b.top||b.bottom+gap<=a.top))return false;
+        }
+      }
+      return true;
     });
   }
   // Apply a single cap for the full loop, so the other actor never resizes
@@ -126,7 +144,7 @@ export function scaledFigures(profile,values={},step=0){
     }
     limit=low;
   }
-  return figures(POSES[step%POSE_COUNT]??POSES[0],limit);
+  return figures(POSES[step%POSE_COUNT]??POSES[0],limit,spots);
 }
 
 const images=new Map();
@@ -145,6 +163,7 @@ const sourceURL={bubblegum:bubblegumURL,sunglasses:sunglassesURL,...ALT_URLS};
 export function createSceneController(renderer){
   let art,key,scales,revision=0,step=0,timer;
   let current=null, next=null;
+  let spots=chooseStandingSpots(0), upcoming=chooseStandingSpots(1,0,spots);
   const release=entry=>{if(entry)URL.revokeObjectURL(entry.url);};
   const following=()=> (step+1)%POSES.length;
   function publish(entry){
@@ -155,7 +174,7 @@ export function createSceneController(renderer){
   }
   function prepare(isNext,rev){
     const index=isNext?following():step;
-    compose(art,scales,index).then(entry=>{
+    compose(art,scales,index,isNext?upcoming:spots).then(entry=>{
       if(rev!==revision || (isNext?following():step)!==index){release(entry);return;}
       if(isNext){release(next);next=entry;}
       else publish(entry);
@@ -180,6 +199,8 @@ export function createSceneController(renderer){
     advancePose(){
       if(!next)return false;
       step=following();
+      spots=upcoming;
+      upcoming=chooseStandingSpots(following(),step,spots);
       const entry=next;next=null;
       publish(entry);
       prepare(true,revision);
@@ -188,9 +209,9 @@ export function createSceneController(renderer){
   };
 }
 
-async function compose(profile,scales,step){
+async function compose(profile,scales,step,spots){
   const {background,width,height}=PROFILES[profile];
-  const actors=scaledFigures(profile,scales,step).sort((a,b)=>a.feet-b.feet);
+  const actors=scaledFigures(profile,scales,step,spots).sort((a,b)=>a.feet-b.feet);
   const [cafe,...layers]=await Promise.all([cachedImage(background),...actors.map(actor=>cachedImage(sourceURL[actor.source]))]);
   const canvas=document.createElement('canvas');
   canvas.width=width;
