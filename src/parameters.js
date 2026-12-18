@@ -48,7 +48,7 @@ export const GROUPS = [
     range('flickerStrength','Flicker strength',9,0,15,1,'%'),
     range('flickerMinInterval','Minimum interval',6,2,60,1,'s'),
     range('flickerMaxInterval','Maximum interval',12,2,60,1,'s'),
-  ],'A brief dip in brightness at random intervals between the two values. Off with reduced motion.'),
+  ],'A brief dip in brightness at random intervals between the two values. Respects Reduce Motion unless you opt in below.'),
   group('glitchEnabled','Glitches',[
     range('glitchFrequency','Frequency',0,0,8,.25,'/min'), range('glitchDuration','Duration',.35,.12,1.25,.01,'s'),
     range('glitchDisplacement','Horizontal displacement',.23,0,.8), range('glitchIntensity','Intensity',.34,0,.65),

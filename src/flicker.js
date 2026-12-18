@@ -58,3 +58,19 @@ export function createFlicker(screen,{
     }
   };
 }
+
+const motionKey=profile=>'internetu.crt-flicker.allow-motion.'+(profile==='mobile'?'mobile':'desktop');
+
+export function readFlickerOverride(profile,storage){
+  try{return (storage??globalThis.localStorage).getItem(motionKey(profile))==='yes';}
+  catch{return false;}
+}
+
+export function saveFlickerOverride(profile,enabled,storage){
+  try{
+    const s=storage??globalThis.localStorage;
+    if(enabled)s.setItem(motionKey(profile),'yes');
+    else s.removeItem(motionKey(profile));
+    return true;
+  }catch{return false;}
+}
