@@ -23,19 +23,19 @@ export const POSE_COUNT=POSES.length;
 const PROFILES = Object.freeze({
   portrait: { background:caféPortrait, width:941, height:1672, amy:{
     standingLeft:{source:'bubblegum', x:313, feet:1365, height:755, alternatives:[{x:294,feet:1260,height:682},{x:324,feet:1440,height:780}]},
-    vendingLeft:{source:'vending', x:323, feet:916, height:405, flip:true},
+    vendingLeft:{source:'vending', x:310, feet:880, height:405, flip:true},
     aisle:{source:'bubblegum', x:471, feet:1095, height:505, alternatives:[{x:465,feet:1070,height:490},{x:478,feet:1123,height:520}]},
   }, mia:{
     standingRight:{source:'sunglasses', x:630, feet:1430, height:820, alternatives:[{x:655,feet:1120,height:625},{x:648,feet:1270,height:738}]},
-    deskRight:{source:'lean', x:713, feet:1286, height:680, flip:true},
+    deskRight:{source:'lean', x:736, feet:1278, height:680, flip:true},
   }},
   desktop: { background:caféLandscape, width:1672, height:941, amy:{
     standingLeft:{source:'bubblegum', x:646, feet:793, height:389, alternatives:[{x:665,feet:711,height:335},{x:605,feet:812,height:400}]},
-    vendingLeft:{source:'vending', x:647, feet:654, height:272, flip:true},
+    vendingLeft:{source:'vending', x:625, feet:618, height:272, flip:true},
     aisle:{source:'bubblegum', x:836, feet:721, height:305, alternatives:[{x:822,feet:707,height:295},{x:854,feet:748,height:317}]},
   }, mia:{
     standingRight:{source:'sunglasses', x:1039, feet:841, height:417, alternatives:[{x:1027,feet:693,height:318},{x:1054,feet:760,height:371}]},
-    deskRight:{source:'lean', x:1152, feet:764, height:360, flip:true},
+    deskRight:{source:'lean', x:1177, feet:758, height:360, flip:true},
   }},
 });
 
