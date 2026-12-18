@@ -1,9 +1,9 @@
-import {createFlicker,readFlickerOverride,saveFlickerOverride} from './flicker.js?v=5';
+import {createFlicker,readFlickerOverride,saveFlickerOverride} from './flicker.js?v=poses1';
 import {styleMonitor} from './monitor.js';
-import {createRenderer} from './renderer.js';
-import {createEditor} from './editor.js?v=flicker4';
+import {createRenderer} from './renderer.js?v=poses1';
+import {createEditor} from './editor.js?v=poses1';
 import {frameFor,artworkFor,initialImage,phoneMedia} from './framing.js';
-import {createSceneController} from './scene.js?v=character-scale';
+import {createSceneController} from './scene.js?v=poses1';
 const $=id=>document.getElementById(id);
 const stage=$('stage'), monitor=$('monitor'), canvas=$('display'), fallback=$('fallback');
 const compare=$('compare'), clean=$('clean'), fullscreen=$('fullscreen'), restore=$('restore');
@@ -16,7 +16,7 @@ const renderer=createRenderer({canvas,fallback,imageUrl:initialImage(initialProf
   $('status').textContent={webgl:'WebGL signal',loading:'Loading signal',fallback:'Basic CRT · WebGL unavailable'}[state]??state;
 }});
 const scene=createSceneController(renderer);
-const flicker=createFlicker(canvas.closest('.screen'));
+const flicker=createFlicker(canvas.closest('.screen'),{onPulse:()=>scene.advancePose()});
 function render(){
  if(!values)return;
  const p=frameFor(profile,values),art=artworkFor(profile,values);
@@ -51,7 +51,7 @@ function activate(next){
    stage.scrollIntoView({block:'center',behavior:'instant'});
    stage.focus({preventScroll:true});
   }
-  return 'Showing one stronger test flicker on the café screen.';
+  return 'Showing one stronger test flicker and advancing one pose.';
  }});
  values=editor.getValues();
  for(const [key,button] of Object.entries(profiles))button.setAttribute('aria-pressed',String(key===profile));

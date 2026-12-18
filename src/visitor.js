@@ -1,9 +1,9 @@
-import {createFlicker,readFlickerOverride} from './flicker.js?v=5';
-import {createRenderer} from './renderer.js';
+import {createFlicker,readFlickerOverride} from './flicker.js?v=poses1';
+import {createRenderer} from './renderer.js?v=poses1';
 import {styleMonitor} from './monitor.js';
-import {readProfileValues} from './parameters.js?v=flicker3';
+import {readProfileValues} from './parameters.js?v=poses1';
 import {frameFor,artworkFor,initialImage,phoneMedia} from './framing.js';
-import {createSceneController} from './scene.js?v=character-scale';
+import {createSceneController} from './scene.js?v=poses1';
 const monitor=document.querySelector('#monitor');
 const fallback=document.querySelector('#fallback');
 const canvas=document.querySelector('#display');
@@ -19,7 +19,7 @@ const renderer=createRenderer({canvas,fallback,imageUrl:initialImage(first.art),
  monitor.classList.toggle('no-webgl',state==='fallback');
 }});
 const scene=createSceneController(renderer);
-const flicker=createFlicker(canvas.closest('.screen'));
+const flicker=createFlicker(canvas.closest('.screen'),{onPulse:()=>scene.advancePose()});
 function render(){
  const {profile,values,art}=settings();
  document.body.classList.toggle('mobile-wide',profile==='mobile'&&values.orientation==='landscape');

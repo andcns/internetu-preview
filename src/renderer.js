@@ -262,6 +262,13 @@ export function createRenderer({canvas,fallback,imageUrl,onStatus=()=>{}}) {
       showFallback();
     }
   }
+  function setPreparedSource(candidate){
+    if(destroyed||!candidate?.naturalWidth)return;
+    ++sourceVersion;
+    img=candidate;
+    if(fallback)fallback.src=candidate.src;
+    init();
+  }
   function setSource(url) {
     if(destroyed||!url) return;
     const version=++sourceVersion;
@@ -353,7 +360,7 @@ export function createRenderer({canvas,fallback,imageUrl,onStatus=()=>{}}) {
   onStatus('loading');
   setSource(imageUrl);
   return {
-    setSource,
+    setSource,setPreparedSource,
     update(values,{compare:raw=false,reducedMotion:reduce=false}={}){
       const scheduleChanged=values.glitchFrequency!==v.glitchFrequency || compare!==raw || reducedMotion!==reduce ||
         values.glitchEnabled!==v.glitchEnabled;
@@ -384,4 +391,3 @@ export function createRenderer({canvas,fallback,imageUrl,onStatus=()=>{}}) {
     },
   };
 }
-

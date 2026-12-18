@@ -7,14 +7,19 @@ const caféLandscape = new URL('../assets/cafe.webp', import.meta.url).href;
 const caféPortrait = new URL('../assets/cafe-portrait.webp', import.meta.url).href;
 const bubblegumURL = new URL('../assets/bubblegum.webp', import.meta.url).href;
 const sunglassesURL = new URL('../assets/sunglasses.webp', import.meta.url).href;
+const ALT_URLS = {
+  vending:new URL('../assets/amy-vending.webp',import.meta.url).href,
+  lean:new URL('../assets/mia-desk.webp',import.meta.url).href,
+};
+const POSES=Object.freeze([0,1,3,2]); // Gray code: one character changes on each beat.
 const PROFILES = Object.freeze({
   portrait: { background:caféPortrait, width:941, height:1672, figures:[
-    { source:'bubblegum', x:313, feet:1365, height:755 },
-    { source:'sunglasses', x:630, feet:1430, height:820 },
+    { source:'bubblegum', x:313, feet:1365, height:755, alternate:{source:'vending',x:356,feet:865,height:355} },
+    { source:'sunglasses', x:630, feet:1430, height:820, alternate:{source:'lean',x:713,feet:1286,height:680} },
   ] },
   desktop: { background:caféLandscape, width:1672, height:941, figures:[
-    { source:'bubblegum', x:646, feet:793, height:389 },
-    { source:'sunglasses', x:1039, feet:841, height:417 },
+    { source:'bubblegum', x:646, feet:793, height:389, alternate:{source:'vending',x:645,feet:634,height:253} },
+    { source:'sunglasses', x:1039, feet:841, height:417, alternate:{source:'lean',x:1152,feet:764,height:360} },
   ] },
 });
 
@@ -40,6 +45,19 @@ function shadow(ctx,x,y,w,h,alpha){
 }
 
 function drawFigure(ctx,img,{source,x,feet,height}){
+  if(source==='vending'||source==='lean'){
+    const lean=source==='lean', scale=height/img.naturalHeight;
+    const sx=lean?431:451, sy=lean?1655:1524;
+    const width=img.naturalWidth*scale;
+    shadow(ctx,x,feet,height*.18,height*.030,.33);
+    ctx.save();
+    ctx.filter=lean?'brightness(.90) saturate(.91)':'brightness(.88) saturate(.90)';
+    ctx.translate(x,feet);
+    ctx.scale(-1,1); // Alternate art faces the props in this composition.
+    ctx.drawImage(img,-sx*scale,-sy*scale,width,height);
+    ctx.restore();
+    return;
+  }
   // Positions below identify the exact shoe contact points in the source frame,
   // so left and right feet keep separate shadows at their own floor depth.
   const scale=height/1536, dark=source==='sunglasses';
@@ -53,76 +71,91 @@ function drawFigure(ctx,img,{source,x,feet,height}){
   ctx.restore();
 }
 
-let sprites;
-function getSprites(){
-  if(!sprites){
-    sprites=Promise.all([bubblegumURL,sunglassesURL].map(loadImage));
-    sprites.catch(()=>{sprites=null;});
-  }
-  return sprites;
-}
-
 const scaleValue=value=>typeof value==='number'&&Number.isFinite(value)
   ? Math.min(160,Math.max(50,Math.round(value))) : 100;
 
-export function scaledFigures(profile,values={}){
-  return PROFILES[profile==='desktop'?'desktop':'portrait'].figures.map(actor=>({
-    ...actor,height:actor.height*scaleValue(actor.source==='sunglasses'?values.miaScale:values.amyScale)/100,
-  }));
+export function scaledFigures(profile,values={},step=0){
+  const pose=POSES[step%POSES.length]??0;
+  return PROFILES[profile==='desktop'?'desktop':'portrait'].figures.map(({alternate,...actor},index)=>{
+    const variant=pose&(1<<index)?alternate:actor;
+    return {...variant,height:variant.height*scaleValue(index?values.miaScale:values.amyScale)/100};
+  });
 }
 
-const backgrounds=new Map();
-function getBackground(url){
-  if(!backgrounds.has(url)){
+const images=new Map();
+function cachedImage(url){
+  if(!images.has(url)){
     const task=loadImage(url);
-    backgrounds.set(url,task);
-    task.catch(()=>backgrounds.delete(url));
+    images.set(url,task);
+    task.catch(()=>images.delete(url));
   }
-  return backgrounds.get(url);
+  return images.get(url);
 }
 
-/** Keep edits responsive without encoding every intermediate slider value. */
+const sourceURL={bubblegum:bubblegumURL,sunglasses:sunglassesURL,...ALT_URLS};
+
+/** Keep the next scene decoded in advance and switch only on a CRT pulse. */
 export function createSceneController(renderer){
-  let art,key,sequence=0,timer=0;
-  const urls=[];
+  let art,key,scales,revision=0,step=0,timer;
+  let current=null, next=null;
+  const release=entry=>{if(entry)URL.revokeObjectURL(entry.url);};
+  const following=()=> (step+1)%POSES.length;
+  function publish(entry){
+    const previous=current;
+    current=entry;
+    renderer.setPreparedSource(entry.image);
+    release(previous);
+  }
+  function prepare(isNext,rev){
+    const index=isNext?following():step;
+    compose(art,scales,index).then(entry=>{
+      if(rev!==revision || (isNext?following():step)!==index){release(entry);return;}
+      if(isNext){release(next);next=entry;}
+      else publish(entry);
+    }).catch(()=>{/* Retain the current frame if an asset is unavailable. */});
+  }
+
   return {
     update(profile,values={}){
-      const next=profile==='desktop'?'desktop':'portrait';
-      const scales={miaScale:scaleValue(values.miaScale),amyScale:scaleValue(values.amyScale)};
-      const nextKey=next+':'+scales.miaScale+':'+scales.amyScale;
+      const selected=profile==='desktop'?'desktop':'portrait';
+      const scaled={miaScale:scaleValue(values.miaScale),amyScale:scaleValue(values.amyScale)};
+      const nextKey=selected+':'+scaled.miaScale+':'+scaled.amyScale;
       if(nextKey===key)return;
       key=nextKey;
-      const revision=++sequence;
-      const changedArt=next!==art;
-      if(changedArt){
-        art=next;
-        renderer.setSource(PROFILES[next].background);
-      }
+      const rev=++revision, changedArt=selected!==art;
+      art=selected;scales=scaled;
+      release(next);next=null;
+      if(changedArt) renderer.setSource(PROFILES[art].background);
       clearTimeout(timer);
-      const draw=()=>compose(next,scales).then(url=>{
-        if(revision!==sequence){URL.revokeObjectURL(url);return;}
-        renderer.setSource(url);
-        urls.push(url);
-        if(urls.length>4)URL.revokeObjectURL(urls.shift());
-      }).catch(()=>{if(revision===sequence)key=undefined;});
+      const draw=()=>{prepare(false,rev);prepare(true,rev);};
       if(changedArt)draw();else timer=setTimeout(draw,55);
+    },
+    advancePose(){
+      if(!next)return false;
+      step=following();
+      const entry=next;next=null;
+      publish(entry);
+      prepare(true,revision);
+      return true;
     }
   };
 }
 
-async function compose(profile,scales){
+async function compose(profile,scales,step){
   const {background,width,height}=PROFILES[profile];
-  const [cafe,[bubblegum,sunglasses]]=await Promise.all([getBackground(background),getSprites()]);
+  const actors=scaledFigures(profile,scales,step).sort((a,b)=>a.feet-b.feet);
+  const [cafe,...layers]=await Promise.all([cachedImage(background),...actors.map(actor=>cachedImage(sourceURL[actor.source]))]);
   const canvas=document.createElement('canvas');
-  canvas.width=width;canvas.height=height;
+  canvas.width=width;
+  canvas.height=height;
   const ctx=canvas.getContext('2d',{alpha:false});
-  if(!ctx) throw new Error('A 2D canvas is needed to compose the café.');
+  if(!ctx)throw new Error('A 2D canvas is needed to compose the café.');
   ctx.imageSmoothingQuality='high';
   ctx.drawImage(cafe,0,0,width,height);
-  for(const actor of scaledFigures(profile,scales)) drawFigure(ctx,actor.source==='sunglasses'?sunglasses:bubblegum,actor);
-  // PNG is lossless and cheap here: this is a local blob, not transferred.
-  const result=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-  if(!result) throw new Error('The composed café could not be encoded.');
-  return URL.createObjectURL(result);
+  actors.forEach((actor,index)=>drawFigure(ctx,layers[index],actor));
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  if(!blob)throw new Error('The composed café could not be encoded.');
+  const url=URL.createObjectURL(blob);
+  try{return {url,image:await loadImage(url)};}
+  catch(error){URL.revokeObjectURL(url);throw error;}
 }
-

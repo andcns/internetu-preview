@@ -1,7 +1,7 @@
 // Dim the actual screen, not an overlay. Drive opacity-independent brightness
 // from frame timestamps so mobile browsers do not need Web Animations support.
 export function createFlicker(screen,{
-  random=Math.random,setTimer=setTimeout,clearTimer=clearTimeout,now=()=>performance.now(),
+  onPulse=()=>{},random=Math.random,setTimer=setTimeout,clearTimer=clearTimeout,now=()=>performance.now(),
   requestFrame=requestAnimationFrame,cancelFrame=cancelAnimationFrame
 }={}){
   const doc=screen.ownerDocument;
@@ -24,7 +24,7 @@ export function createFlicker(screen,{
     clearPulse();
     const start=lastPulse=now();
     const peak=(sample?Math.max(strength,18):strength)/100;
-    const hold=sample?430:130, width=sample?650:330;
+    const hold=sample?310:65, width=sample?495:190;
     function tick(){
       frame=undefined;
       const elapsed=now()-start;
@@ -34,6 +34,7 @@ export function createFlicker(screen,{
       frame=requestFrame(tick);
     }
     tick();
+    onPulse();
   }
   function schedule(){
     if(!canPlay())return;
