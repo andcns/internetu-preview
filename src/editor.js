@@ -1,6 +1,6 @@
-import {PROFILE_GROUPS,profileName,normalise,encodePreset,decodePreset,cleanName,MAX_PRESET_BYTES,storageKeyForProfile} from './parameters.js?v=default1';
+import {PROFILE_GROUPS,profileName,normalise,encodePreset,decodePreset,cleanName,MAX_PRESET_BYTES,storageKeyForProfile} from './parameters.js?v=orientation1';
 
-export {STORAGE_KEY,storageKeyForProfile,readProfileValues} from './parameters.js?v=default1';
+export {STORAGE_KEY,storageKeyForProfile,readProfileValues} from './parameters.js?v=orientation1';
 let editorCount=0;
 const node=(tag,c,text)=>{
   const element=document.createElement(tag);
@@ -36,7 +36,7 @@ function readStorage(storageKey,normaliseValues,defaults){
 
 export function createEditor({root,profile='desktop',defaults:overrides,onChange=()=>{},onGlitch=()=>{},onFlicker=()=>{}}){
   const mode=profileName(profile);
-  const profileLabel=mode==='mobile'?'Mobile':'PC';
+  const profileLabel=mode==='mobile'?'Portrait':'Landscape';
   const storageKey=storageKeyForProfile(mode);
   const defaults=normalise(overrides,undefined,mode);
   const normaliseValues=input=>normalise(input,defaults,mode);
@@ -190,7 +190,7 @@ export function createEditor({root,profile='desktop',defaults:overrides,onChange
     const href=URL.createObjectURL(new Blob([encodePreset(filename,values,mode)],{type:'application/json'}));
     const anchor=node('a','');
     anchor.href=href;
-    anchor.download='internetu-'+mode+'-'+(filename.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'preset')+'.json';
+    anchor.download='internetu-'+profileLabel.toLowerCase()+'-'+(filename.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'preset')+'.json';
     anchor.hidden=true;
     root.append(anchor);anchor.click();anchor.remove();
     setTimeout(()=>URL.revokeObjectURL(href),30000);

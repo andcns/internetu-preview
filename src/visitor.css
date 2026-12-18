@@ -11,7 +11,7 @@
 @media(max-width:420px){.room-caption{font-size:.68rem}.room-credit{text-align:left;padding-inline:5px}}
 
 /* Fill the phone with glass; keep a sliver of stationary plastic at the edge. */
-@media (max-width:860px) and (orientation:portrait){
+@media (orientation:portrait){
  .visitor{background:#070807}
  .visitor .room{isolation:isolate;position:relative;width:100%;height:100vh;height:100dvh;max-width:none;margin:0;padding:0;text-align:left}
  .visitor .room-figure,.visitor .stage,.visitor .monitor,.visitor .well,.visitor .screen{
@@ -21,7 +21,7 @@
  .visitor .monitor,.visitor .well{padding:0;border:0;border-radius:0;background:none;box-shadow:none}
  .visitor .screen{border-radius:0}
  .visitor .monitor-footer{display:none}
- .visitor:not(.mobile-wide) .monitor:not(.bezel-off)::after{
+ .visitor .monitor:not(.bezel-off)::after{
   content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
   border:clamp(1px,calc(var(--edge) * .21),6px) solid color-mix(in srgb,var(--frame),#101110 61%);
   border-top-color:color-mix(in srgb,var(--frame),#101110 48%);
@@ -44,16 +44,42 @@
  }
  .visitor .room-caption span{display:block}.visitor .room-caption span+span{margin-top:5px}
  .visitor .room-credit{bottom:calc(19px + env(safe-area-inset-bottom));left:calc(20px + env(safe-area-inset-left));font:.65rem var(--mono);color:#c3bdb5;text-shadow:0 1px 4px #000}
-}
-@media (max-width:860px) and (orientation:portrait){
- .visitor:not(.mobile-wide) .screen::after{
+ .visitor .screen::after{
   border-radius:0;box-shadow:inset 0 0 clamp(30px,12vw,74px) 3px rgb(6 7 7 / var(--shadow));
  }
- .visitor.mobile-wide .room-figure{display:grid;align-content:center}
- .visitor.mobile-wide .stage,.visitor.mobile-wide .monitor,.visitor.mobile-wide .well,.visitor.mobile-wide .screen{position:relative;inset:auto;height:auto}
- .visitor.mobile-wide .stage{padding:0 12px}
- .visitor.mobile-wide .monitor:not(.bezel-off){padding:8px;border-radius:13px;background:var(--frame);box-shadow:0 8px 25px #000b}
- .visitor.mobile-wide .well{padding:3px;background:#161818;border-radius:9px}
- .visitor.mobile-wide .screen{aspect-ratio:var(--ratio);border-radius:8px}
- .visitor.mobile-wide .room::after{display:none}
+}
+
+/* Fit the complete landscape monitor below the browser chrome on sideways phones. */
+@media (orientation:landscape) and (max-height:560px){
+ .visitor .room{
+  width:100%;max-width:none;height:100vh;height:100dvh;display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;gap:6px;
+  padding:max(6px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
+    max(4px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+ }
+ .visitor .room-title{display:flex;align-items:baseline;justify-content:center;gap:10px}
+ .visitor .room-title .eyebrow{display:none}
+ .visitor .room-title h1{font-size:clamp(1rem,5vh,1.8rem);margin:0}
+ .visitor .room-subtitle{font-size:clamp(.60rem,1.9vh,.75rem);margin:0}
+ .visitor .room-figure{display:grid;min-height:0;grid-template-rows:minmax(0,1fr) auto;gap:4px}
+ .visitor .stage{min-height:0;container-type:size}
+ .visitor .monitor{
+  --compact-edge:min(var(--edge),2.7cqh);--compact-bevel:min(var(--bevel),1.6cqh);
+  --compact-trim:calc(2 * (var(--compact-edge) + var(--compact-bevel)) + 2px);
+  width:min(100%,calc(max(0px,100cqh - var(--compact-trim) - 13px) * var(--ratio) + var(--compact-trim)));
+  padding:var(--compact-edge);border-radius:min(var(--outer),7cqh);
+ }
+ .visitor .well{padding:var(--compact-bevel);border-radius:min(calc(var(--corner) + var(--compact-bevel)),6cqh)}
+ .visitor .screen{border-radius:min(var(--corner),5cqh)}
+ .visitor .monitor.bezel-off{--compact-trim:0px;width:min(100%,calc(100cqh * var(--ratio)));padding:0}
+ .visitor .bezel-off .well{padding:0}
+ .visitor .monitor-footer{height:13px;padding:3px 2px 0}
+ .visitor .monitor-brand{font-size:8px}
+ .visitor .vent{height:5px}.visitor .led{width:4px;height:4px}
+ .visitor .room-caption{justify-content:center;gap:8px;margin:0;padding:0;border:0;font-size:.64rem}
+ .visitor .room-credit{font-size:.64rem;margin:0;text-align:center}
+}
+@media (orientation:landscape) and (max-height:260px){
+ .visitor .room{gap:3px}
+ .visitor .room-subtitle{display:none}
 }

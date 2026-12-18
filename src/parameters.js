@@ -63,17 +63,14 @@ const mobileOverrides={
   scanSpacing:{initial:3}, scanIntensity:{initial:.14}, phosphorIntensity:{initial:.10},
   vignetteSize:{initial:.38}, vignetteIntensity:{initial:.40}, reflectionIntensity:{initial:.13}
 };
-const orientation={key:'orientation',label:'Mobile screen orientation',initial:'portrait',type:'choice',options:[
-  ['portrait','Portrait'],['landscape','Landscape'],
-]};
-export const profileName=profile=>profile==='mobile'?'mobile':'desktop';
+// Keep the legacy internal names and storage keys for existing settings and presets.
+export const profileName=profile=>profile==='mobile'||profile==='portrait'?'mobile':'desktop';
 export const STORAGE_KEY='internetu.crt-lab.v1';
 export const storageKeyForProfile=profile=>profileName(profile)==='mobile'?STORAGE_KEY+'.mobile':STORAGE_KEY;
 export const PROFILE_GROUPS={
   desktop:GROUPS,
   mobile:GROUPS.map(group=>{
     const params=group.params.map(p=>mobileOverrides[p.key]?{...p,...mobileOverrides[p.key]}:p);
-    if(group.key==='geometryEnabled') params.unshift(orientation);
     return {...group,params};
   })
 };
@@ -115,7 +112,7 @@ export function cleanName(value){
 export function encodePreset(name,values,profile){
   const mode=profileName(profile);
   return JSON.stringify({format:PRESET_FORMAT,version:PRESET_VERSION,name:cleanName(name)||'Current settings',
-    ...(profile?{profile:mode}:{}),values:normalise(values,undefined,mode)},null,2);
+    ...(profile?{profile:mode==='mobile'?'portrait':'landscape'}:{}),values:normalise(values,undefined,mode)},null,2);
 }
 export function decodePreset(text,profile,defaults){
   if(typeof text!=='string'||text.length>MAX_PRESET_BYTES) throw new Error('Preset file is too large.');
