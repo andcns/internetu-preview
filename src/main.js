@@ -38,7 +38,13 @@ function activate(next){
  },onFlicker(){
   if(preference.matches)return 'Preview is off while your device uses Reduce Motion.';
   if(before)return 'Switch off Before to preview the flicker.';
-  return flicker.preview()?'Previewed one flicker.':'Turn Flicker on, set a strength above zero, and wait a moment between previews.';
+  if(!flicker.preview())return 'Turn Flicker on, set a strength above zero, and wait a moment between previews.';
+  const rect=monitor.getBoundingClientRect();
+  if(rect.bottom<=0||rect.top>=window.innerHeight){
+   stage.scrollIntoView({block:'center',behavior:'instant'});
+   stage.focus({preventScroll:true});
+  }
+  return 'Previewed one flicker.';
  }});
  values=editor.getValues();
  for(const [key,button] of Object.entries(profiles))button.setAttribute('aria-pressed',String(key===profile));
