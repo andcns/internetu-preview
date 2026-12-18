@@ -1,7 +1,7 @@
-import {createFlicker,readFlickerOverride,saveFlickerOverride} from './flicker.js?v=3';
+import {createFlicker,readFlickerOverride,saveFlickerOverride} from './flicker.js?v=4';
 import {styleMonitor} from './monitor.js';
 import {createRenderer} from './renderer.js';
-import {createEditor} from './editor.js?v=flicker3';
+import {createEditor} from './editor.js?v=flicker4';
 import {frameFor,artworkFor,initialImage,phoneMedia} from './framing.js';
 import {createSceneController} from './scene.js?v=character-scale';
 const $=id=>document.getElementById(id);
@@ -47,11 +47,11 @@ function activate(next){
   if(before)return 'Switch off Before to preview the flicker.';
   if(!flicker.preview())return 'Turn Flicker on, set a strength above zero, and wait a moment between previews.';
   const rect=monitor.getBoundingClientRect();
-  if(rect.bottom<=0||rect.top>=window.innerHeight){
+  if(Math.min(rect.bottom,window.innerHeight)-Math.max(rect.top,0)<Math.min(rect.height,window.innerHeight)*.6){
    stage.scrollIntoView({block:'center',behavior:'instant'});
    stage.focus({preventScroll:true});
   }
-  return 'Previewed one flicker.';
+  return 'Showing one stronger test flicker on the café screen.';
  }});
  values=editor.getValues();
  for(const [key,button] of Object.entries(profiles))button.setAttribute('aria-pressed',String(key===profile));

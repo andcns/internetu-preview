@@ -1,35 +1,37 @@
-// A single brief dim-and-recover pulse, independent of signal glitches.
+// Dim the actual screen, not an overlay. Drive opacity-independent brightness
+// from frame timestamps so mobile browsers do not need Web Animations support.
 export function createFlicker(screen,{
-  random=Math.random,setTimer=setTimeout,clearTimer=clearTimeout,now=()=>performance.now()
+  random=Math.random,setTimer=setTimeout,clearTimer=clearTimeout,now=()=>performance.now(),
+  requestFrame=requestAnimationFrame,cancelFrame=cancelAnimationFrame
 }={}){
   const doc=screen.ownerDocument;
-  const shade=doc.createElement('i');
-  shade.className='crt-flicker';
-  shade.setAttribute('aria-hidden','true');
-  Object.assign(shade.style,{
-    position:'absolute',inset:'0',zIndex:'2',background:'#000',
-    opacity:'0',pointerEvents:'none'
-  });
-  screen.append(shade);
-
-  let timer, pulse, strength=0, min=6, max=12, lastPulse=-Infinity;
+  let timer, frame, strength=0, min=6, max=12, lastPulse=-Infinity, previewPending=false;
+  function clearPulse(){
+    if(frame!==undefined){cancelFrame(frame);frame=undefined;}
+    screen.style.removeProperty('filter');
+  }
   function stop(){
     if(timer!==undefined){clearTimer(timer);timer=undefined;}
-    pulse?.cancel();
-    pulse=undefined;
+    previewPending=false;
+    clearPulse();
   }
   function canPlay(){
-    return Boolean(strength&&!doc.hidden&&shade.animate);
+    return Boolean(strength&&!doc.hidden);
   }
-  function play(){
-    pulse?.cancel();
-    lastPulse=now();
-    pulse=shade.animate([
-      {opacity:0,offset:0},
-      {opacity:strength/100,offset:.10},
-      {opacity:strength/100,offset:.40},
-      {opacity:0,offset:1}
-    ],{duration:250});
+  function play(sample=false){
+    clearPulse();
+    const start=lastPulse=now();
+    const peak=(sample?Math.max(strength,18):strength)/100;
+    const hold=sample?430:130, width=sample?650:330;
+    function tick(){
+      frame=undefined;
+      const elapsed=now()-start;
+      if(!canPlay()||elapsed>=width){screen.style.removeProperty('filter');return;}
+      const envelope=elapsed<hold?1:1-(elapsed-hold)/(width-hold);
+      screen.style.filter='brightness('+(1-peak*envelope)+')';
+      frame=requestFrame(tick);
+    }
+    tick();
   }
   function schedule(){
     if(!canPlay())return;
@@ -41,11 +43,17 @@ export function createFlicker(screen,{
     },1000*(min+(max-min)*random()));
   }
   doc.addEventListener('visibilitychange',()=>{stop();schedule();});
-
   return {
     preview(){
-      if(!canPlay()||now()-lastPulse<2000)return false;
-      stop();play();schedule();
+      if(!canPlay()||previewPending||now()-lastPulse<2000)return false;
+      stop();
+      previewPending=true;
+      // Wait until the phone has scrolled back to the monitor and painted it.
+      timer=setTimer(()=>{
+        timer=undefined;previewPending=false;
+        if(!canPlay())return;
+        play(true);schedule();
+      },500);
       return true;
     },
     update(values,{compare=false,reducedMotion=false}={}){
