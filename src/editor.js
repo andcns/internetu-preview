@@ -225,7 +225,7 @@ export function createEditor({root,profile='desktop',defaults:overrides,onChange
       switches.delete(group.key);
       toggle.checked=false;
       toggle.disabled=true;
-      interior.append(node('p','crt-category-description','Paused for the diorama proof of concept. Your settings are kept.'));
+      interior.append(node('p','crt-category-description',group.key==='bezelEnabled'?'Not used with the thin black rim. Your old settings are kept.':'Paused for the diorama proof of concept. Your settings are kept.'));
       continue;
     }
     if(group.description) interior.append(node('p','crt-category-description',group.description));

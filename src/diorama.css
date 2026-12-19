@@ -10,7 +10,6 @@
 #room-editor .room-mirror{display:flex;align-items:center;gap:8px;margin:5px 0 10px;color:var(--muted);font:.75rem var(--mono)}
 #room-editor .crt-actions{display:flex;flex-wrap:wrap;gap:4px}
 @media (orientation:portrait){
- .visitor .diorama-nav{top:calc(110px + env(safe-area-inset-top));bottom:auto;left:calc(20px + env(safe-area-inset-left));transform:none;}
  .diorama-nav button{min-height:44px;min-width:62px}
 }
 @media (orientation:landscape) and (max-height:560px){
@@ -19,3 +18,18 @@
 @media (orientation:landscape) and (max-height:560px) and (max-width:620px){
  .visitor .diorama-nav{bottom:calc(33px + env(safe-area-inset-bottom))}
 }
+
+/* Desktop visitor fills the viewport too. Keep navigation off the main aisle. */
+.visitor .diorama-nav{bottom:calc(15px + env(safe-area-inset-bottom));left:auto;right:calc(16px + env(safe-area-inset-right));transform:none}
+@media (orientation:portrait){
+ .visitor .diorama-nav{top:calc(110px + env(safe-area-inset-top));bottom:auto;left:calc(20px + env(safe-area-inset-left));right:auto}
+}
+@media (orientation:landscape) and (max-height:560px) and (max-width:620px){
+ .visitor .diorama-nav{bottom:calc(33px + env(safe-area-inset-bottom))}
+}
+/* The lab shows the same black rim without removing legacy bezel controls/data. */
+.lab-room .monitor,.lab-room .monitor.bezel-off{padding:0;background:#080808;border:2px solid #060606;border-radius:9px;box-shadow:none}
+.lab-room .well,.lab-room .bezel-off .well{padding:0;background:none;border-radius:0;box-shadow:none}
+.lab-room .screen{border-radius:min(var(--corner),6px)}
+.lab-room .monitor-footer{display:none}
+.lab-room .diorama-nav{bottom:8px}

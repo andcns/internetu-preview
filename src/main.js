@@ -1,10 +1,10 @@
 import {styleMonitor} from './monitor.js';
 import {createRenderer} from './renderer.js?v=room1';
-import {createEditor} from './editor.js?v=room1';
+import {createEditor} from './editor.js?v=room2';
 import {frameFor,portraitMedia,profileForOrientation} from './framing.js?v=orientation1';
 import {mountDiorama} from './diorama.js?v=room1';
 import {DEFAULT_ROOM} from './diorama-layout.js?v=room1';
-import {readRoom,mountRoomEditor} from './diorama-editor.js?v=room1';
+import {readRoom,mountRoomEditor} from './diorama-editor.js?v=room2';
 
 const $=id=>document.getElementById(id);
 const stage=$('stage'),monitor=$('monitor'),canvas=$('display'),surface=$('fallback');
@@ -36,7 +36,7 @@ function activate(next){
  editor?.destroy();
  profile=next;
  editor=createEditor({root:$('editor'),profile,onChange(v){values=v;render();},
-  suspendedGroups:['glitchEnabled','flickerEnabled']});
+  suspendedGroups:['glitchEnabled','flickerEnabled','bezelEnabled']});
  values=editor.getValues();
  for(const [key,button] of Object.entries(profiles))button.setAttribute('aria-pressed',String(key===profile));
  $('profile-note').textContent=profile==='portrait'?'Portrait composition.':'Landscape composition.';
