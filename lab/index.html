@@ -10,10 +10,9 @@
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../src/lab.css?v=profiles1">
 <link rel="stylesheet" href="../src/editor.css?v=profiles1">
-<link rel="stylesheet" href="../src/diorama.css?v=room2">
-<script type="module" src="../src/main.js?v=walls1"></script>
+<script type="module" src="../src/main.js?v=vending3"></script>
 </head>
-<body class="lab-room">
+<body>
 <header class="topbar" id="topbar">
   <div class="brand"><span class="id-icon" aria-hidden="true">▥</span><div><div class="name">INTERNETU<span>.exe</span></div><div class="brand-note">ART DIRECTION WORKSTATION</div></div></div>
   <div class="lab-links"><span class="tag">CRT LAB <b>v0.1</b></span><a class="visit-link" href="../">Visitor view <span aria-hidden="true">↗</span></a></div>
@@ -31,14 +30,13 @@
   <div class="stage" id="stage" tabindex="-1" aria-label="CRT preview">
     <div class="monitor" id="monitor">
       <div class="well"><div class="screen" id="screen" role="img" aria-label="Illustrated Romanian internet café with rows of computers, central aisle, coffee table and vending machines.">
-        <canvas id="fallback" class="picture" aria-hidden="true"></canvas>
+        <img id="fallback" class="picture" src="../assets/cafe.webp" alt="Illustrated Romanian internet café with two rows of computers framing a central aisle, a coffee table and twin vending machines.">
         <canvas id="display" aria-hidden="true"></canvas><i class="fx-lite" aria-hidden="true"></i>
       </div></div>
       <footer class="monitor-footer" aria-hidden="true">
         <span class="monitor-brand">INTERNETU <small>COLOR DISPLAY</small></span><span class="vent"></span><span class="led"></span>
       </footer>
     </div>
-    <nav id="room-nav" class="diorama-nav" aria-label="Café camera"></nav>
     <div class="preview-return"><button id="restore" type="button">Back to controls <span aria-hidden="true">Esc</span></button></div>
   </div>
   <div class="preview-meta"><span><i></i> <span id="status" role="status">Loading preview</span></span><span id="aspect"></span><span>CAFÉ / TEMPORARY ARTWORK</span></div>
@@ -51,9 +49,8 @@
     <button id="profile-portrait" type="button" aria-pressed="false">Portrait</button>
   </div>
   <p class="profile-note" id="profile-note"></p>
-  <div id="room-editor"></div>
   <div id="editor"></div>
-  <noscript>Enable JavaScript to view the layered café and adjust the CRT.</noscript>
+  <noscript>Enable JavaScript to adjust the display. The original illustration is still visible.</noscript>
  </aside>
 </main>
 </body>

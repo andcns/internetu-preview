@@ -10,8 +10,9 @@
 .room-credit{margin-top:14px;color:var(--muted);font-size:.75rem}
 @media(max-width:420px){.room-caption{font-size:.68rem}.room-credit{text-align:left;padding-inline:5px}}
 
-/* Immersive glass, filled to the browser viewport in both orientations. */
-.visitor{background:#070807}
+/* Fill the phone with glass; keep a sliver of stationary plastic at the edge. */
+@media (orientation:portrait), (orientation:landscape) and (max-height:560px){
+ .visitor{background:#070807}
  .visitor .room{isolation:isolate;position:relative;width:100%;height:100vh;height:100dvh;max-width:none;margin:0;padding:0;text-align:left}
  .visitor .room-figure,.visitor .stage,.visitor .monitor,.visitor .well,.visitor .screen{
   position:absolute;inset:0;width:100%;height:100%;max-width:none;margin:0;aspect-ratio:auto
@@ -20,10 +21,13 @@
  .visitor .monitor,.visitor .well{padding:0;border:0;border-radius:0;background:none;box-shadow:none}
  .visitor .screen{border-radius:0}
  .visitor .monitor-footer{display:none}
- .visitor .monitor::after{
+ .visitor .monitor:not(.bezel-off)::after{
   content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
-  border:2px solid #070707;border-radius:clamp(5px,1.2vw,11px);
-  box-shadow:inset 0 0 0 1px #050505a0;
+  border:clamp(1px,calc(var(--edge) * .21),6px) solid color-mix(in srgb,var(--frame),#101110 61%);
+  border-top-color:color-mix(in srgb,var(--frame),#101110 48%);
+  border-bottom-color:color-mix(in srgb,var(--frame),#101110 69%);
+  border-radius:min(15px,calc(var(--outer) * .45));
+  box-shadow:inset 0 0 0 min(3px,calc(var(--bevel) * .33)) rgb(5 7 6 / var(--depth));
  }
  .visitor .room::after{
   content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
@@ -43,6 +47,7 @@
  .visitor .screen::after{
   border-radius:0;box-shadow:inset 0 0 clamp(30px,12vw,74px) 3px rgb(6 7 7 / var(--shadow));
  }
+}
 
 /* Same landscape scene and signal settings, cropped rather than shrunk or stretched. */
 @media (orientation:landscape) and (max-height:560px){

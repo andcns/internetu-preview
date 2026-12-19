@@ -183,7 +183,7 @@ function createImageScene(gl,image) {
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,image);
-  return {texture,aspect:(image.naturalWidth||image.width)/(image.naturalHeight||image.height),width:image.naturalWidth||image.width,height:image.naturalHeight||image.height};
+  return {texture, aspect:image.naturalWidth/image.naturalHeight};
 }
 
 const minmax = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
@@ -219,7 +219,7 @@ export function createRenderer({canvas,fallback,imageUrl,onStatus=()=>{}}) {
   let pass, scene, destroyed=false, raf=0, wake=0, lastFrame=0, force=true;
   let v={}, compare=false, reducedMotion=false, cropFocusY=.5, glitchAt=-Infinity, glitchEvent=0;
   let nextGlitch=Infinity;
-  let img, live=false, sourceVersion=0, available=true;
+  let img, sourceVersion=0, available=true;
   const now=()=>performance.now()/1000;
   const request=()=>{ if(!raf&&!destroyed&&scene&&!document.hidden) raf=requestAnimationFrame(draw); };
   const stableSeconds=()=> Math.max(.7,60/Math.max(.001,Number(v.glitchFrequency)||0));
@@ -243,7 +243,7 @@ export function createRenderer({canvas,fallback,imageUrl,onStatus=()=>{}}) {
     onStatus(reason);
   }
   function init() {
-    if(destroyed||!(img?.naturalWidth||(live&&img?.width)))return;
+    if(destroyed||!img?.naturalWidth)return;
     try {
       if(!available&&!pass) return showFallback();
       pass??=makePass(canvas);
@@ -265,7 +265,7 @@ export function createRenderer({canvas,fallback,imageUrl,onStatus=()=>{}}) {
   function setPreparedSource(candidate){
     if(destroyed||!candidate?.naturalWidth)return;
     ++sourceVersion;
-    img=candidate;live=false;
+    img=candidate;
     if(fallback)fallback.src=candidate.src;
     init();
   }
@@ -276,7 +276,7 @@ export function createRenderer({canvas,fallback,imageUrl,onStatus=()=>{}}) {
     if(!scene&&fallback) fallback.src=url;
     candidate.onload=()=>{
       if(destroyed||version!==sourceVersion) return;
-      img=candidate;live=false;
+      img=candidate;
       if(fallback) fallback.src=url;
       init();
     };
@@ -285,23 +285,6 @@ export function createRenderer({canvas,fallback,imageUrl,onStatus=()=>{}}) {
       if(scene) onStatus('webgl'); else showFallback();
     };
     candidate.src=url;
-  }
-  // The 2.5D compositor paints one already-framed canvas. Reuse its texture
-  // between updates; scanlines, shadowing and glass are still screen-space.
-  function setLiveSource(source){
-    if(destroyed||!source?.width)return;
-    if(!live||img!==source){++sourceVersion;img=source;live=true;init();return;}
-    if(!scene||!pass){if(available)init();return;}
-    const {gl}=pass;
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D,scene.texture);
-    if(scene.width!==source.width||scene.height!==source.height){
-      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,source);
-      scene.width=source.width;scene.height=source.height;scene.aspect=source.width/source.height;
-    }else{
-      gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGB,gl.UNSIGNED_BYTE,source);
-    }
-    force=true;request();
   }
   function draw(ms){
     raf=0;
@@ -374,11 +357,11 @@ export function createRenderer({canvas,fallback,imageUrl,onStatus=()=>{}}) {
   canvas.addEventListener('webglcontextrestored',restored);
   window.addEventListener('resize',resized);
   document.addEventListener('visibilitychange',visibility);
-  if(fallback){if(imageUrl)fallback.src=imageUrl;fallback.style.display='block';}
+  if(fallback){fallback.src=imageUrl; fallback.style.display='block';}
   onStatus('loading');
   setSource(imageUrl);
   return {
-    setSource,setPreparedSource,setLiveSource,
+    setSource,setPreparedSource,
     update(values,{compare:raw=false,reducedMotion:reduce=false,coverFocusY=.5}={}){
       const scheduleChanged=values.glitchFrequency!==v.glitchFrequency || compare!==raw || reducedMotion!==reduce ||
         values.glitchEnabled!==v.glitchEnabled;
@@ -392,7 +375,7 @@ export function createRenderer({canvas,fallback,imageUrl,onStatus=()=>{}}) {
       const rect=(scene?canvas:(fallback||canvas)).getBoundingClientRect();
       if(!rect.width||!rect.height)return null;
       return mapSceneUV((clientX-rect.left)/rect.width,(clientY-rect.top)/rect.height,
-        rect.width/rect.height,scene?.aspect||(live?img?.width/img?.height:img?.naturalWidth/img?.naturalHeight)||1,v,compare||!scene,cropFocusY);
+        rect.width/rect.height,scene?.aspect||(img?.naturalWidth/img?.naturalHeight)||1,v,compare||!scene,cropFocusY);
     },
     destroy(){
       destroyed=true;
