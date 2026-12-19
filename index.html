@@ -10,7 +10,8 @@
 <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./src/lab.css">
 <link rel="stylesheet" href="./src/visitor.css?v=bleed1">
-<script type="module" src="./src/visitor.js?v=vending3"></script>
+<link rel="stylesheet" href="./src/diorama.css?v=room1">
+<script type="module" src="./src/visitor.js?v=room1"></script>
 </head>
 <body class="visitor">
 <main class="room">
@@ -23,15 +24,17 @@
     <div class="stage">
       <div class="monitor" id="monitor">
         <div class="well"><div class="screen" role="img" aria-label="Illustrated Romanian internet café with rows of computers, a central aisle and two standing characters, Mia and Amy.">
-          <img id="fallback" class="picture" src="./assets/cafe.webp" alt="">
+          <canvas id="fallback" class="picture" aria-hidden="true"></canvas>
           <canvas id="display" aria-hidden="true"></canvas><i class="fx-lite" aria-hidden="true"></i>
         </div></div>
         <div class="monitor-footer" aria-hidden="true"><span class="monitor-brand">INTERNETU <small>COLOR DISPLAY</small></span><span class="vent"></span><span class="led"></span></div>
       </div>
+      <nav id="room-nav" class="diorama-nav" aria-label="Café camera"></nav>
     </div>
-    <figcaption class="room-caption"><span><i></i> CAFÉ PREVIEW</span><span>Listening stations not open yet.</span></figcaption>
+    <figcaption class="room-caption"><span><i></i> CAFÉ PREVIEW</span><span id="room-status" role="status">Loading café…</span></figcaption>
   </figure>
   <footer class="room-credit">An independent project by Andrei &amp; Vlad.</footer>
 </main>
+<noscript><p>Enable JavaScript to enter the café.</p></noscript>
 </body>
 </html>

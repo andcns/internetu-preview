@@ -34,7 +34,7 @@ function readStorage(storageKey,normaliseValues,defaults){
   }
 }
 
-export function createEditor({root,profile='desktop',defaults:overrides,onChange=()=>{},onGlitch=()=>{},onFlicker=()=>{}}){
+export function createEditor({root,profile='desktop',defaults:overrides,onChange=()=>{},onGlitch=()=>{},onFlicker=()=>{},suspendedGroups=[]}){
   const mode=profileName(profile);
   const profileLabel=mode==='mobile'?'Portrait':'Landscape';
   const storageKey=storageKeyForProfile(mode);
@@ -221,6 +221,13 @@ export function createEditor({root,profile='desktop',defaults:overrides,onChange
     if(group.toggle!==false)section.append(enabled);
     groupList.append(section);
     const interior=node('div','crt-interior');details.append(interior);
+    if(suspendedGroups.includes(group.key)){
+      switches.delete(group.key);
+      toggle.checked=false;
+      toggle.disabled=true;
+      interior.append(node('p','crt-category-description','Paused for the diorama proof of concept. Your settings are kept.'));
+      continue;
+    }
     if(group.description) interior.append(node('p','crt-category-description',group.description));
     for(const p of group.params){
       const row=node('div','crt-param');
