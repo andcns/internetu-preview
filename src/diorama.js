@@ -1,3 +1,4 @@
+import {rowProjection} from './diorama-layout.js?v=walls1';
 const VIEWS=['left','centre','right'];
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 const asset=(name)=>new URL('../assets/diorama/'+name+'.webp',import.meta.url).href;
@@ -153,8 +154,9 @@ export function mountDiorama({screen,surface,renderer,nav,onView=()=>{},onStatus
   for(const a of s.sprites){
    const im=a.image;
    const [sx,sy,ex,ey]=trims[a.kind]??[0,0,im.naturalWidth,im.naturalHeight];
-   const ah=a.scale*h*z, aw=(ex-sx)/(ey-sy)*ah;
-   const x=(.5+(a.x-.5-point(c.x))*z+mx*s.settings.parallaxX*a.depth)*w;
+   const projected=rowProjection(a,w/h);
+   const ah=projected.scale*h*z, aw=(ex-sx)/(ey-sy)*ah;
+   const x=(.5+(projected.x-.5-point(c.x))*z+mx*s.settings.parallaxX*a.depth)*w;
    const y=(.5+(a.y-.5-point(c.y))*z+my*s.settings.parallaxY*a.depth)*h;
    if(y<0||y-ah>h||x+aw/2<0||x-aw/2>w)continue;
    contact(x,y,Math.max(6,aw*.60),Math.max(3,ah*.052));

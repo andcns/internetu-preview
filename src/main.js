@@ -2,8 +2,8 @@ import {styleMonitor} from './monitor.js';
 import {createRenderer} from './renderer.js?v=room1';
 import {createEditor} from './editor.js?v=room2';
 import {frameFor,portraitMedia,profileForOrientation} from './framing.js?v=orientation1';
-import {mountDiorama} from './diorama.js?v=room1';
-import {DEFAULT_ROOM} from './diorama-layout.js?v=room1';
+import {mountDiorama} from './diorama.js?v=walls1';
+import {DEFAULT_ROOM} from './diorama-layout.js?v=walls1';
 import {readRoom,mountRoomEditor} from './diorama-editor.js?v=room2';
 
 const $=id=>document.getElementById(id);
