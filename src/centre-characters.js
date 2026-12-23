@@ -1,5 +1,5 @@
 import {installMiaSmoke} from './mia-smoke.js?v=5';
-import {installAmyGum} from './amy-gum.js?v=3';
+import {installAmyGum} from './amy-gum.js?v=4';
 // Original alpha-masked art, with world-space floor contact and room-scale height.
 // The cafe and the characters share the same render target/CRT pass.
 export const CENTRE_ACTORS=Object.freeze([
@@ -8,6 +8,10 @@ export const CENTRE_ACTORS=Object.freeze([
  // Pelvis anchors match existing monobloc chair positions.
  {name:'Vlad',file:'vlad-near.webp',alternate:'vlad-far.webp',sideView:'left',sideCamera:[-.67,4.65],x:-1.764,z:3.162,height:1.44,sourceWidth:1199,sourceHeight:1312,anchorX:735,feetY:1295,shoes:[],tint:0xb8b9a9,side:{"file":"vlad-keyboard-v1.webp","sourceWidth":1199,"sourceHeight":1312,"anchorX":735,"headY":15,"feetY":1298,"height":1.55,"yaw":0.31}},
  {name:'Andrei',file:'andrei-near.webp',alternate:'andrei-far.webp',sideView:'right',sideCamera:[.67,4.18],x:1.763,z:2.694,height:1.45,sourceWidth:1199,sourceHeight:1312,anchorX:475,feetY:1298,shoes:[],tint:0xb8b9a9,side:{"file":"andrei-relaxed-v1.webp","sourceWidth":1199,"sourceHeight":1312,"anchorX":430,"headY":12,"feetY":1295,"height":1.6,"yaw":-0.634}}
+]);
+// Dedicated right-camera pose, placed on the aisle side of Andrei's chair.
+const SIDE_ACTORS=Object.freeze([
+ {name:'Amy right',file:'amy-right-lean-v1.webp',view:'right',x:1.20,z:2.48,height:1.555,sourceWidth:1024,sourceHeight:1536,anchorX:445,feetY:1530,shoes:[[357,1527],[535,1508]],tint:0xb8b9a8,gumMouth:[757,258],gumProfile:true,shadowYaw:-0.302}
 ]);
 export function actorGeometry(spec,floorY){
  const w=spec.sourceWidth??1024,h=spec.sourceHeight??1536,scale=spec.height/h;
@@ -41,13 +45,13 @@ export async function addCentreCharacters(T,scene,world,root){
  const shadowTexture=new T.CanvasTexture(canvas);
  const shadowMaterial=new T.MeshBasicMaterial({map:shadowTexture,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,toneMapped:false});
  const loader=new T.TextureLoader();const sprites=[];
- await Promise.all(CENTRE_ACTORS.map(async spec=>{
+ await Promise.all([...CENTRE_ACTORS,...SIDE_ACTORS].map(async spec=>{
   try{
    const tex=await loader.loadAsync(new URL(spec.file,root).href);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=2;
    const floorY=floorAt(spec.x,spec.z),geo=actorGeometry(spec,floorY);
    const anchor=new T.Group();anchor.name=spec.name;anchor.position.set(spec.x,0,spec.z);
    const mat=new T.MeshBasicMaterial({map:tex,color:spec.tint,transparent:true,alphaTest:.12,depthWrite:true,side:T.DoubleSide});
-   const plane=new T.Mesh(new T.PlaneGeometry(geo.width,geo.height),mat);plane.position.set(geo.offsetX,geo.centerY,0);anchor.add(plane);group.add(anchor);
+   const plane=new T.Mesh(new T.PlaneGeometry(geo.width,geo.height),mat);plane.position.set(geo.offsetX,geo.centerY,0);anchor.add(plane);anchor.visible=false;group.add(anchor);
    let gum=null,smoke=null;
    if(spec.name==='Amy'){
     try{
@@ -56,6 +60,7 @@ export async function addCentreCharacters(T,scene,world,root){
      edited.dispose();tex.dispose();
     }catch(error){console.warn('Bubblegum animation unavailable',error);}
    }
+   if(spec.gumMouth)gum=installAmyGum(T,spec,anchor,mat,null,null,floorY);
    if(spec.name==='Mia'){
     try{smoke=installMiaSmoke(T,spec,anchor,mat,tex,floorY);tex.dispose();}catch(error){console.warn('Cigarette smoke unavailable',error);}
    }
@@ -69,14 +74,14 @@ export async function addCentreCharacters(T,scene,world,root){
     }catch(error){console.warn('Side illustration unavailable: '+spec.name,error);}
    }
    const shadows=[];
-   for(const x of geo.shoeXs){const shadow=new T.Mesh(new T.PlaneGeometry(.20,.35),shadowMaterial);shadow.rotation.x=-Math.PI/2;shadow.position.set(x,floorAt(x,spec.z)+.003,spec.z+.015);shadow.renderOrder=-1;group.add(shadow);shadows.push(shadow);}
+   for(const shoeX of geo.shoeXs){const dx=shoeX-spec.x,yaw=spec.shadowYaw??0,x=spec.x+dx*Math.cos(yaw),z=spec.z-dx*Math.sin(yaw);const shadow=new T.Mesh(new T.PlaneGeometry(.20,.35),shadowMaterial);shadow.rotation.x=-Math.PI/2;shadow.position.set(x,floorAt(x,z)+.003,z+.015);shadow.renderOrder=-1;shadow.visible=false;group.add(shadow);shadows.push(shadow);}
    sprites.push({anchor,spec,shadows,deskPose,gum,smoke});
   }catch(error){console.warn('Character unavailable: '+spec.name,error);}
  }));
  return {update(view,camera,desired,now=performance.now()){
   const settled=camera.position.distanceTo(desired)<.35;
   for(const {anchor,spec,shadows,deskPose,gum,smoke} of sprites){
-   const visible=view==='room'&&settled;
+   const visible=view===(spec.view??'room')&&settled;
    anchor.visible=visible;for(const shadow of shadows)shadow.visible=visible;
    if(deskPose)deskPose.visible=view===spec.sideView&&settled;
    gum?.update(visible,now);smoke?.update(visible,now);

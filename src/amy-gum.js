@@ -31,8 +31,8 @@ function mouthTexture(T,original,edited){
  const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=2;
  return texture;
 }
-function paintBubble(ctx,r){
- const x=80-r*.28,y=80+r*.38;
+function paintBubble(ctx,r,profile=false){
+ const x=profile?80+r*.78:80-r*.28,y=profile?80+r*.12:80+r*.38;
  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
  ctx.fillStyle='#ed83ac';ctx.fill();ctx.strokeStyle='#9e4a73';ctx.lineWidth=1.9;ctx.stroke();
  ctx.beginPath();ctx.ellipse(x-r*.11,y-r*.19,r*.77,r*.65,-.35,0,Math.PI*2);
@@ -41,11 +41,11 @@ function paintBubble(ctx,r){
  ctx.fillStyle='#ffe1ed';ctx.fill();
  ctx.beginPath();ctx.arc(x,y,r*.83,.25,1.65);ctx.strokeStyle='#fbb0cf';ctx.lineWidth=1.4;ctx.stroke();
 }
-function paintPop(ctx,frame){
+function paintPop(ctx,frame,profile=false){
  const t=frame/4;
  // Irregular pink gum flecks and a short broken ring. All in the same
  // texture, so the pop costs just one quad, not individual particles.
- const x=71,y=92;
+ const x=profile?100:71,y=profile?84:92;
  for(let i=0;i<10;i++){
   const a=(i/10)*Math.PI*2+(i%2)*.18;
   const d=20+t*(31+(i%3)*6);
@@ -59,16 +59,17 @@ function paintPop(ctx,frame){
  if(frame===0){ctx.save();ctx.strokeStyle='#ffb9d8';ctx.lineWidth=2;for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(x,y,30,i*1.26,i*1.26+.62);ctx.stroke();}ctx.restore();}
 }
 export function installAmyGum(T,spec,anchor,material,original,edited,floorY){
- material.map=mouthTexture(T,original,edited);material.needsUpdate=true;
+ if(original&&edited){material.map=mouthTexture(T,original,edited);material.needsUpdate=true;}
  const c=canvas(160,160),ctx=c.getContext('2d'),tex=new T.CanvasTexture(c);
  tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=2;
  // Alpha-tested gum pixels must write depth so the post-process ink pass
  // reads the bubble surface, not the face silhouette behind it.
  const gumMat=new T.MeshBasicMaterial({map:tex,color:spec.tint,transparent:true,alphaTest:.12,depthTest:true,depthWrite:true,side:T.DoubleSide});
- const s=spec.height/1536;
+ const s=spec.height/(spec.sourceHeight??1536);
+ const [mouthX,mouthY]=spec.gumMouth??[503,216];
  const gum=new T.Mesh(new T.PlaneGeometry(160*s*GUM_SCALE,160*s*GUM_SCALE),gumMat);
  gum.name='Amy stepped bubblegum and pop';
- gum.position.set((503-spec.anchorX)*s,floorY+(spec.feetY-216)*s,.008);
+ gum.position.set((mouthX-spec.anchorX)*s,floorY+(spec.feetY-mouthY)*s,.008);
  gum.visible=false;gum.renderOrder=2;anchor.add(gum);
  let started=null,last='';
  return {update(visible,now){
@@ -79,8 +80,8 @@ export function installAmyGum(T,spec,anchor,material,original,edited,floorY){
   gum.visible=f.stage!=='idle';
   if(!gum.visible)return;
   ctx.clearRect(0,0,160,160);
-  if(f.stage==='pop')paintPop(ctx,f.frame);
-  else paintBubble(ctx,{small:13,medium:22,big:32}[f.stage]);
+  if(f.stage==='pop')paintPop(ctx,f.frame,spec.gumProfile);
+  else paintBubble(ctx,{small:13,medium:22,big:32}[f.stage],spec.gumProfile);
   tex.needsUpdate=true;
  }};
 }
