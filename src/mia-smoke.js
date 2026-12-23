@@ -25,7 +25,7 @@ export function installMiaSmoke(T,spec,anchor,material,original,floorY){
     float swell=0.82+0.22*sin(t*1.65+0.5)+0.09*sin(t*3.3);
     float cap=clamp((y-0.32)/0.68,0.0,1.0);
     float taper=pow(max(0.0,1.0-pow(cap,1.15)),1.65);
-    float width=mix(0.026,0.24,pow(y,0.72))*mix(1.0,swell,spread)*taper;
+    float width=0.90*mix(0.026,0.24,pow(y,0.72))*mix(1.0,swell,spread)*taper;
     float dx=(vUv.x-centre)/max(width,0.00005);
     float shape=abs(dx+0.10*sin(t*2.0)*spread);
     float aa=clamp(fwidth(shape),0.012,0.14);
@@ -52,7 +52,8 @@ export function installMiaSmoke(T,spec,anchor,material,original,floorY){
     #include <colorspace_fragment>
    }`
  });
- const width=.68,height=1.42;
+ // Match the top of Mia's head (source y=12) without moving the ember.
+ const width=.68,height=(824-12)*s;
  const plume=new T.Mesh(new T.PlaneGeometry(width,height),mat);
  plume.name='Mia continuous cigarette smoke';
  plume.position.set((222-spec.anchorX)*s+(.5-.60)*width,floorY+(spec.feetY-824)*s+height/2,.014);
