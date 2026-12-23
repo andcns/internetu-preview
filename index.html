@@ -7,7 +7,7 @@
 <meta name="description" content="INTERNETU.exe — rețea clandestină. Romanian underground techno by Andrei and Vlad.">
 <title>INTERNETU.exe</title>
 <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./src/visitor.css?v=3d19">
+<link rel="stylesheet" href="./src/visitor.css?v=3d20">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -17,10 +17,8 @@
     <div id="loading" role="status"><strong id="status">SE ÎNCARCĂ...</strong><progress id="progress" max="100" value="0" aria-label="Loading café"></progress><div id="error">Conexiune la rețea...</div><button id="fallback" type="button" hidden>View café image</button></div>
     <header><h1>INTERNETU<span>.exe</span></h1></header>
     <nav aria-label="Camera views" class="scene-nav">
-      <button class="scene-arrow left" data-view="left" aria-label="Look left" title="Look left">❮</button>
-      <button class="scene-arrow right" data-view="right" aria-label="Look right" title="Look right">❯</button>
-      <button class="scene-arrow back" data-view="back" aria-label="Look towards the lounge" title="Look towards the lounge">⌃</button>
-      <button class="scene-arrow centre" data-view="room" aria-label="Return to centre" title="Return to centre" hidden>⌄</button>
+      <button class="scene-arrow left" data-step="-1" aria-label="Look left" title="Look left">❮</button>
+      <button class="scene-arrow right" data-step="1" aria-label="Look right" title="Look right">❯</button>
     </nav>
     <div class="scene-tools">
       <input id="motion" type="checkbox" checked hidden><span id="motion-label" hidden>Mouse parallax</span>
@@ -44,7 +42,7 @@ if(canFullscreen){
  stage.addEventListener('click',e=>{if(!attempted&&e.isTrusted&&!e.target.closest('#tilt,#fullscreen,#fallback'))enter();});
  document.addEventListener('fullscreenchange',syncFullscreen);syncFullscreen();
 }
-import('./src/viewer.js?v=3d19').catch(e=>{console.error(e);stage.classList.add('failed');document.querySelector('#status').textContent='CONEXIUNE INSTABILĂ';document.querySelector('#error').textContent='3D unavailable. You can still view the café.';document.querySelector('#progress').hidden=true;fallback.hidden=false;});
+import('./src/viewer.js?v=3d20').catch(e=>{console.error(e);stage.classList.add('failed');document.querySelector('#status').textContent='CONEXIUNE INSTABILĂ';document.querySelector('#error').textContent='3D unavailable. You can still view the café.';document.querySelector('#progress').hidden=true;fallback.hidden=false;});
 </script>
 </body>
 </html>

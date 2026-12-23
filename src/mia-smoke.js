@@ -18,19 +18,26 @@ export function installMiaSmoke(T,spec,anchor,material,original,floorY){
   fragmentShader:`varying vec2 vUv;uniform float uTime;
    void main(){
     float y=vUv.y;
-    // Advection: successive curls continuously travel upward, not sideways in place.
-    float t=y*10.0-uTime*1.65;
-    float spread=smoothstep(0.0,0.38,y);
-    float centre=0.60-0.20*y+spread*(0.12*sin(t)+0.055*sin(t*2.0+0.9));
-    float width=mix(0.026,0.24,pow(y,0.72));
-    float curl=sin(t*1.45+vUv.x*13.0);
+    // Stepped cel layers and billowing side lobes, advected continuously upward.
+    float t=y*12.0-uTime*1.75;
+    float spread=smoothstep(0.0,0.36,y);
+    float centre=0.60-0.20*y+spread*(0.12*sin(t)+0.045*sin(t*2.0+0.9));
+    float swell=0.82+0.22*sin(t*1.65+0.5)+0.09*sin(t*3.3);
+    float width=mix(0.026,0.24,pow(y,0.72))*mix(1.0,swell,spread);
     float dx=(vUv.x-centre)/width;
-    float body=1.0-smoothstep(0.28,1.06,abs(dx+0.12*curl));
-    float inner=1.0-smoothstep(0.05,0.82,abs(dx-0.19*sin(t+1.4)));
-    float cloud=0.80+0.20*sin(t*1.7+0.4);
-    float fade=smoothstep(0.0,0.018,y)*(1.0-smoothstep(0.65,1.0,y));
-    float alpha=(body*0.43+inner*0.27)*cloud*fade;
-    vec3 smoke=mix(vec3(0.49,0.52,0.51),vec3(0.79,0.82,0.78),inner*0.8);
+    float shape=abs(dx+0.10*sin(t*2.0));
+    float aa=clamp(fwidth(shape),0.018,0.11);
+    float coverage=1.0-smoothstep(1.0-aa,1.0+aa,shape);
+    // A continuous darker contour and two flat, opaque-looking interior tones.
+    float body=1.0-smoothstep(0.81-aa,0.81+aa,shape);
+    float coreOffset=0.25*sin(t+0.9)-0.13;
+    float coreShape=abs(dx-coreOffset);
+    float highlight=1.0-smoothstep(0.43-aa,0.43+aa,coreShape);
+    float accent=highlight*(0.82+0.18*sin(t*1.1));
+    vec3 smoke=mix(vec3(0.21,0.24,0.24),vec3(0.48,0.53,0.53),body);
+    smoke=mix(smoke,vec3(0.73,0.77,0.75),accent*body);
+    float fade=smoothstep(0.0,0.012,y)*(1.0-smoothstep(0.72,1.0,y));
+    float alpha=coverage*0.69*fade;
     if(alpha<0.005)discard;
     gl_FragColor=vec4(smoke,alpha);
     #include <colorspace_fragment>
