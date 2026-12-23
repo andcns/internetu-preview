@@ -4,8 +4,8 @@ export const CENTRE_ACTORS=Object.freeze([
  {name:'Amy',file:'bubblegum.webp',x:-0.40,z:3.62,height:1.68,anchorX:525,feetY:1520,shoes:[[415,1516],[641,1516]],tint:0xb8b9a8},
  {name:'Mia',file:'sunglasses.webp',x:0.42,z:3.88,height:1.73,anchorX:552,feetY:1527,shoes:[[432,1498],[704,1526]],tint:0xb7b7b2},
  // Pelvis anchors match existing monobloc chair positions.
- {name:'Vlad',file:'vlad-near.webp',alternate:'vlad-far.webp',x:-1.764,z:3.162,height:1.44,sourceWidth:1199,sourceHeight:1312,anchorX:735,feetY:1295,shoes:[],tint:0xb8b9a9},
- {name:'Andrei',file:'andrei-near.webp',alternate:'andrei-far.webp',x:1.763,z:2.694,height:1.45,sourceWidth:1199,sourceHeight:1312,anchorX:475,feetY:1298,shoes:[],tint:0xb8b9a9}
+ {name:'Vlad',file:'vlad-near.webp',alternate:'vlad-far.webp',sideView:'left',x:-1.764,z:3.162,height:1.44,sourceWidth:1199,sourceHeight:1312,anchorX:735,feetY:1295,shoes:[],tint:0xb8b9a9},
+ {name:'Andrei',file:'andrei-near.webp',alternate:'andrei-far.webp',sideView:'right',x:1.763,z:2.694,height:1.45,sourceWidth:1199,sourceHeight:1312,anchorX:475,feetY:1298,shoes:[],tint:0xb8b9a9}
 ]);
 export function actorGeometry(spec,floorY){
  const w=spec.sourceWidth??1024,h=spec.sourceHeight??1536,scale=spec.height/h;
@@ -29,9 +29,18 @@ export async function addCentreCharacters(T,scene,world,root){
    const floorY=floorAt(spec.x,spec.z),geo=actorGeometry(spec,floorY);
    const anchor=new T.Group();anchor.name=spec.name;anchor.position.set(spec.x,0,spec.z);
    const mat=new T.MeshBasicMaterial({map:tex,color:spec.tint,transparent:true,alphaTest:.12,depthWrite:true,side:T.DoubleSide});
-   const plane=new T.Mesh(new T.PlaneGeometry(geo.width,geo.height),mat);plane.position.set(geo.offsetX,geo.centerY,0);anchor.add(plane);group.add(anchor);sprites.push(anchor);
-   for(const x of geo.shoeXs){const shadow=new T.Mesh(new T.PlaneGeometry(.20,.35),shadowMaterial);shadow.rotation.x=-Math.PI/2;shadow.position.set(x,floorAt(x,spec.z)+.003,spec.z+.015);shadow.renderOrder=-1;group.add(shadow);}
+   const plane=new T.Mesh(new T.PlaneGeometry(geo.width,geo.height),mat);plane.position.set(geo.offsetX,geo.centerY,0);anchor.add(plane);group.add(anchor);
+   const shadows=[];
+   for(const x of geo.shoeXs){const shadow=new T.Mesh(new T.PlaneGeometry(.20,.35),shadowMaterial);shadow.rotation.x=-Math.PI/2;shadow.position.set(x,floorAt(x,spec.z)+.003,spec.z+.015);shadow.renderOrder=-1;group.add(shadow);shadows.push(shadow);}
+   sprites.push({anchor,spec,shadows});
   }catch(error){console.warn('Character unavailable: '+spec.name,error);}
  }));
- return {update(view,camera,desired){group.visible=view==='room'&&camera.position.distanceTo(desired)<.35;for(const anchor of sprites)anchor.rotation.y=Math.atan2(camera.position.x-anchor.position.x,camera.position.z-anchor.position.z);}};
+ return {update(view,camera,desired){
+  const settled=camera.position.distanceTo(desired)<.35;
+  for(const {anchor,spec,shadows} of sprites){
+   const visible=spec.sideView?(view==='room'||view===spec.sideView)&&settled:view==='room'&&settled;
+   anchor.visible=visible;for(const shadow of shadows)shadow.visible=visible;
+   anchor.rotation.y=Math.atan2(camera.position.x-anchor.position.x,camera.position.z-anchor.position.z);
+  }
+ }};
 }
