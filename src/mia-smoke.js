@@ -18,19 +18,19 @@ export function installMiaSmoke(T,spec,anchor,material,original,floorY){
   fragmentShader:`varying vec2 vUv;uniform float uTime;
    void main(){
     float y=vUv.y;
-    // Continuous rising curls, with a closed, rounded upper tip rather than alpha fading.
+    // Continuous rising curls, with an early taper to a sharp ink point.
     float t=y*12.0-uTime*1.75;
     float spread=smoothstep(0.0,0.36,y);
     float centre=0.60-0.20*y+spread*(0.12*sin(t)+0.045*sin(t*2.0+0.9));
     float swell=0.82+0.22*sin(t*1.65+0.5)+0.09*sin(t*3.3);
-    float cap=clamp((y-0.80)/0.20,0.0,1.0);
-    float taper=sqrt(max(0.0001,1.0-cap*cap));
+    float cap=clamp((y-0.32)/0.68,0.0,1.0);
+    float taper=pow(max(0.0,1.0-pow(cap,1.15)),1.65);
     float width=mix(0.026,0.24,pow(y,0.72))*mix(1.0,swell,spread)*taper;
-    float dx=(vUv.x-centre)/max(width,0.001);
+    float dx=(vUv.x-centre)/max(width,0.00005);
     float shape=abs(dx+0.10*sin(t*2.0)*spread);
     float aa=clamp(fwidth(shape),0.012,0.14);
     // Crisp opaque silhouette; a black ink border is drawn INSIDE the shape.
-    if(shape>1.0||y>=0.998)discard;
+    if(shape>1.0||y>=0.9995)discard;
     float border=1.0-smoothstep(0.76-aa*0.5,0.76+aa*0.5,shape);
     float shade=1.0-smoothstep(0.53-aa,0.53+aa,dx+0.27*sin(t+0.4));
     vec3 ink=vec3(0.035,0.039,0.038);
@@ -45,7 +45,7 @@ export function installMiaSmoke(T,spec,anchor,material,original,floorY){
     float stroke=max(0.045,min(0.12,aa*0.95));
     float detailA=(1.0-smoothstep(stroke,stroke+aa*0.65,lineA))*arcA;
     float detailB=(1.0-smoothstep(stroke*0.70,stroke*0.70+aa*0.65,lineB))*arcB;
-    float detail=max(detailA,detailB*0.85)*smoothstep(0.11,0.23,y)*(1.0-smoothstep(0.91,0.98,y));
+    float detail=max(detailA,detailB*0.85)*smoothstep(0.11,0.23,y)*(1.0-smoothstep(0.77,0.91,y));
     fill=mix(fill,vec3(0.075,0.085,0.08),detail);
     vec3 smoke=mix(ink,fill,border);
     gl_FragColor=vec4(smoke,1.0);

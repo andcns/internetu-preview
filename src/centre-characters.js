@@ -1,4 +1,4 @@
-import {installMiaSmoke} from './mia-smoke.js?v=3';
+import {installMiaSmoke} from './mia-smoke.js?v=4';
 import {installAmyGum} from './amy-gum.js?v=3';
 // Original alpha-masked art, with world-space floor contact and room-scale height.
 // The cafe and the characters share the same render target/CRT pass.
