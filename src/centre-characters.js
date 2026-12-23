@@ -1,8 +1,8 @@
 // Original alpha-masked art, with world-space floor contact and room-scale height.
 // The cafe and the characters share the same render target/CRT pass.
 export const CENTRE_ACTORS=Object.freeze([
- {name:'Amy',file:'bubblegum.webp',x:-0.82,z:2.90,height:1.68,anchorX:525,feetY:1520,shoes:[[415,1516],[641,1516]],tint:0xb8b9a8},
- {name:'Mia',file:'sunglasses.webp',x:0.79,z:3.24,height:1.73,anchorX:552,feetY:1527,shoes:[[432,1498],[704,1526]],tint:0xb7b7b2}
+ {name:'Amy',file:'bubblegum.webp',x:-0.82,z:3.90,height:1.68,anchorX:525,feetY:1520,shoes:[[415,1516],[641,1516]],tint:0xb8b9a8},
+ {name:'Mia',file:'sunglasses.webp',x:0.79,z:4.24,height:1.73,anchorX:552,feetY:1527,shoes:[[432,1498],[704,1526]],tint:0xb7b7b2}
 ]);
 export function actorGeometry(spec,floorY){
  const scale=spec.height/1536;
