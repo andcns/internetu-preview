@@ -1,0 +1,506 @@
+{
+  "coordinateSystem": "glTF right-handed Y-up, Blender [x,y,z] becomes [x,z,-y]",
+  "intensityNote": "Original Blender AREA light energy in watts; not direct Three.js intensity values. Calibrate or approximate in renderer. Baked ambient fill should not be duplicated on lightmapped surfaces.",
+  "lights": [
+    {
+      "name": "light_single_square_ceiling_led",
+      "role": "disabled",
+      "type": "AREA",
+      "position": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "direction": [
+        0.0,
+        -1.0,
+        -0.0
+      ],
+      "colorLinear": [
+        0.9399999976158142,
+        0.9649999737739563,
+        1.0
+      ],
+      "blenderEnergyWatts": 675.0,
+      "shape": "SQUARE",
+      "size": 1.6399999856948853,
+      "sizeY": 0.25,
+      "hidden": true
+    },
+    {
+      "name": "light_fridge_glass_edge_led_left",
+      "role": "dynamic_fridge",
+      "type": "AREA",
+      "position": [
+        -2.489205837249756,
+        1.0509999990463257,
+        -0.3479836881160736
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        -0.0
+      ],
+      "colorLinear": [
+        0.8299999833106995,
+        0.9200000166893005,
+        1.0
+      ],
+      "blenderEnergyWatts": 12.0,
+      "shape": "RECTANGLE",
+      "size": 0.012000000104308128,
+      "sizeY": 1.340000033378601,
+      "hidden": false
+    },
+    {
+      "name": "light_fridge_glass_edge_led_right",
+      "role": "dynamic_fridge",
+      "type": "AREA",
+      "position": [
+        -2.489205837249756,
+        1.0509999990463257,
+        -0.8619836568832397
+      ],
+      "direction": [
+        -1.0,
+        0.0,
+        -0.0
+      ],
+      "colorLinear": [
+        0.8299999833106995,
+        0.9200000166893005,
+        1.0
+      ],
+      "blenderEnergyWatts": 12.0,
+      "shape": "RECTANGLE",
+      "size": 0.012000000104308128,
+      "sizeY": 1.340000033378601,
+      "hidden": false
+    },
+    {
+      "name": "light_cove_left",
+      "role": "dynamic_neon",
+      "type": "AREA",
+      "position": [
+        -2.9280829429626465,
+        3.186208963394165,
+        2.8130249977111816
+      ],
+      "direction": [
+        0.2241477370262146,
+        0.9745553135871887,
+        7.450580596923828e-09
+      ],
+      "colorLinear": [
+        0.5457244515419006,
+        0.05448027700185776,
+        0.34191441535949707
+      ],
+      "blenderEnergyWatts": 270.7528381347656,
+      "shape": "RECTANGLE",
+      "size": 9.025094032287598,
+      "sizeY": 0.02500000037252903,
+      "hidden": false
+    },
+    {
+      "name": "light_cove_left_bounce_fill",
+      "role": "dynamic_neon",
+      "type": "AREA",
+      "position": [
+        -2.8130829334259033,
+        3.0892088413238525,
+        2.8130249977111816
+      ],
+      "direction": [
+        0.11914524435997009,
+        -0.9928768873214722,
+        -3.725290298461914e-09
+      ],
+      "colorLinear": [
+        0.5457244515419006,
+        0.05448027700185776,
+        0.34191441535949707
+      ],
+      "blenderEnergyWatts": 35.19786834716797,
+      "shape": "RECTANGLE",
+      "size": 9.025094032287598,
+      "sizeY": 0.10000000149011612,
+      "hidden": false
+    },
+    {
+      "name": "light_cove_right",
+      "role": "dynamic_neon",
+      "type": "AREA",
+      "position": [
+        2.9280829429626465,
+        3.186208963394165,
+        2.8130249977111816
+      ],
+      "direction": [
+        -0.2241477370262146,
+        0.9745553135871887,
+        -7.450580596923828e-09
+      ],
+      "colorLinear": [
+        0.12743768095970154,
+        0.13563333451747894,
+        0.8307698965072632
+      ],
+      "blenderEnergyWatts": 249.0926055908203,
+      "shape": "RECTANGLE",
+      "size": 9.025094032287598,
+      "sizeY": 0.02500000037252903,
+      "hidden": false
+    },
+    {
+      "name": "light_cove_right_bounce_fill",
+      "role": "dynamic_neon",
+      "type": "AREA",
+      "position": [
+        2.8130829334259033,
+        3.0892088413238525,
+        2.8130249977111816
+      ],
+      "direction": [
+        -0.11914524435997009,
+        -0.9928768873214722,
+        3.725290298461914e-09
+      ],
+      "colorLinear": [
+        0.12743768095970154,
+        0.13563333451747894,
+        0.8307698965072632
+      ],
+      "blenderEnergyWatts": 32.38203811645508,
+      "shape": "RECTANGLE",
+      "size": 9.025094032287598,
+      "sizeY": 0.10000000149011612,
+      "hidden": false
+    },
+    {
+      "name": "light_cove_rear",
+      "role": "dynamic_neon",
+      "type": "AREA",
+      "position": [
+        0.0,
+        3.186208963394165,
+        -1.534522294998169
+      ],
+      "direction": [
+        0.0,
+        0.9745551347732544,
+        0.22414769232273102
+      ],
+      "colorLinear": [
+        0.3277781009674072,
+        0.08650045841932297,
+        0.5088813304901123
+      ],
+      "blenderEnergyWatts": 129.50242614746094,
+      "shape": "RECTANGLE",
+      "size": 5.606165885925293,
+      "sizeY": 0.02500000037252903,
+      "hidden": false
+    },
+    {
+      "name": "light_cove_rear_bounce_fill",
+      "role": "dynamic_neon",
+      "type": "AREA",
+      "position": [
+        0.0,
+        3.0892088413238525,
+        -1.4195222854614258
+      ],
+      "direction": [
+        0.0,
+        -0.9928768873214722,
+        0.1191452369093895
+      ],
+      "colorLinear": [
+        0.3277781009674072,
+        0.08650045841932297,
+        0.5088813304901123
+      ],
+      "blenderEnergyWatts": 16.835315704345703,
+      "shape": "RECTANGLE",
+      "size": 5.606165885925293,
+      "sizeY": 0.10000000149011612,
+      "hidden": false
+    },
+    {
+      "name": "light_cove_front",
+      "role": "dynamic_neon",
+      "type": "AREA",
+      "position": [
+        0.0,
+        3.186208963394165,
+        7.160572052001953
+      ],
+      "direction": [
+        0.0,
+        0.9745551347732544,
+        -0.22414769232273102
+      ],
+      "colorLinear": [
+        0.13013647496700287,
+        0.07421357184648514,
+        0.41788506507873535
+      ],
+      "blenderEnergyWatts": 87.79255676269531,
+      "shape": "RECTANGLE",
+      "size": 5.606165885925293,
+      "sizeY": 0.02500000037252903,
+      "hidden": false
+    },
+    {
+      "name": "light_cove_front_bounce_fill",
+      "role": "dynamic_neon",
+      "type": "AREA",
+      "position": [
+        0.0,
+        3.0892088413238525,
+        7.045572280883789
+      ],
+      "direction": [
+        0.0,
+        -0.9928768873214722,
+        -0.1191452369093895
+      ],
+      "colorLinear": [
+        0.13013647496700287,
+        0.07421357184648514,
+        0.41788506507873535
+      ],
+      "blenderEnergyWatts": 11.413032531738281,
+      "shape": "RECTANGLE",
+      "size": 5.606165885925293,
+      "sizeY": 0.10000000149011612,
+      "hidden": false
+    },
+    {
+      "name": "light_crt_glow_01",
+      "role": "dynamic_crt",
+      "type": "AREA",
+      "position": [
+        -2.17750883102417,
+        1.1159998178482056,
+        1.7177094221115112
+      ],
+      "direction": [
+        0.9996902346611023,
+        2.086162567138672e-07,
+        0.024885863065719604
+      ],
+      "colorLinear": [
+        0.37123769521713257,
+        1.0,
+        0.040915198624134064
+      ],
+      "blenderEnergyWatts": 6.5,
+      "shape": "RECTANGLE",
+      "size": 0.29192009568214417,
+      "sizeY": 0.21894006431102753,
+      "hidden": false
+    },
+    {
+      "name": "light_crt_glow_02",
+      "role": "dynamic_crt",
+      "type": "AREA",
+      "position": [
+        2.2931768894195557,
+        1.1159998178482056,
+        1.5616282224655151
+      ],
+      "direction": [
+        -0.9980348944664001,
+        2.9802322387695312e-08,
+        -0.06266182661056519
+      ],
+      "colorLinear": [
+        0.37123769521713257,
+        1.0,
+        0.040915198624134064
+      ],
+      "blenderEnergyWatts": 6.5,
+      "shape": "RECTANGLE",
+      "size": 0.2919200658798218,
+      "sizeY": 0.21894006431102753,
+      "hidden": false
+    },
+    {
+      "name": "light_crt_glow_03",
+      "role": "dynamic_crt",
+      "type": "AREA",
+      "position": [
+        -2.177427291870117,
+        1.1159998178482056,
+        3.126692533493042
+      ],
+      "direction": [
+        0.9999986290931702,
+        2.384185791015625e-07,
+        0.0016813874244689941
+      ],
+      "colorLinear": [
+        0.37123769521713257,
+        1.0,
+        0.040915198624134064
+      ],
+      "blenderEnergyWatts": 6.5,
+      "shape": "RECTANGLE",
+      "size": 0.291920006275177,
+      "sizeY": 0.21894006431102753,
+      "hidden": false
+    },
+    {
+      "name": "light_crt_glow_04",
+      "role": "dynamic_crt",
+      "type": "AREA",
+      "position": [
+        2.292708396911621,
+        1.1159998178482056,
+        4.999590873718262
+      ],
+      "direction": [
+        -0.9998039603233337,
+        1.4901161193847656e-08,
+        0.019804179668426514
+      ],
+      "colorLinear": [
+        0.37123769521713257,
+        1.0,
+        0.040915198624134064
+      ],
+      "blenderEnergyWatts": 6.5,
+      "shape": "RECTANGLE",
+      "size": 0.2919202744960785,
+      "sizeY": 0.21894006431102753,
+      "hidden": false
+    },
+    {
+      "name": "light_crt_glow_05",
+      "role": "dynamic_crt",
+      "type": "AREA",
+      "position": [
+        -2.178713798522949,
+        1.1159998178482056,
+        4.527153968811035
+      ],
+      "direction": [
+        0.9951391220092773,
+        2.9802322387695312e-08,
+        -0.09847848117351532
+      ],
+      "colorLinear": [
+        0.37123769521713257,
+        1.0,
+        0.040915198624134064
+      ],
+      "blenderEnergyWatts": 6.5,
+      "shape": "RECTANGLE",
+      "size": 0.2919197082519531,
+      "sizeY": 0.21894006431102753,
+      "hidden": false
+    },
+    {
+      "name": "light_crt_glow_06",
+      "role": "dynamic_crt",
+      "type": "AREA",
+      "position": [
+        2.293985366821289,
+        1.1159998178482056,
+        2.6965417861938477
+      ],
+      "direction": [
+        -0.9949808120727539,
+        0.0,
+        -0.10006630420684814
+      ],
+      "colorLinear": [
+        0.37123769521713257,
+        1.0,
+        0.040915198624134064
+      ],
+      "blenderEnergyWatts": 6.5,
+      "shape": "RECTANGLE",
+      "size": 0.29191985726356506,
+      "sizeY": 0.21894006431102753,
+      "hidden": false
+    },
+    {
+      "name": "light_crt_glow_07",
+      "role": "dynamic_crt",
+      "type": "AREA",
+      "position": [
+        2.29280948638916,
+        1.1159998178482056,
+        3.84972882270813
+      ],
+      "direction": [
+        -0.9994220733642578,
+        1.1920928955078125e-07,
+        -0.033990561962127686
+      ],
+      "colorLinear": [
+        0.37123769521713257,
+        1.0,
+        0.040915198624134064
+      ],
+      "blenderEnergyWatts": 6.5,
+      "shape": "RECTANGLE",
+      "size": 0.29192018508911133,
+      "sizeY": 0.21894006431102753,
+      "hidden": false
+    },
+    {
+      "name": "light_dim_ambient_fill",
+      "role": "baked_ambient",
+      "type": "AREA",
+      "position": [
+        0.0,
+        2.929208993911743,
+        2.8130249977111816
+      ],
+      "direction": [
+        0.0,
+        -1.0,
+        -0.0
+      ],
+      "colorLinear": [
+        0.3613067865371704,
+        0.43415364623069763,
+        0.3762621283531189
+      ],
+      "blenderEnergyWatts": 45.0,
+      "shape": "RECTANGLE",
+      "size": 4.267792701721191,
+      "sizeY": 6.198264122009277,
+      "hidden": false
+    },
+    {
+      "name": "light_disabled_original_area",
+      "role": "disabled",
+      "type": "AREA",
+      "position": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "direction": [
+        0.0,
+        -1.0,
+        -0.0
+      ],
+      "colorLinear": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "blenderEnergyWatts": 280.1999816894531,
+      "shape": "SQUARE",
+      "size": 2.0,
+      "sizeY": 1.0,
+      "hidden": true
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "bytes": 41974824,
+  "sha256": "98c6955446d63d9495d298bb82803bf64b63a10ed57e2e4ce3dfebbc3cd0b8fb",
+  "parts": [
+    {
+      "file": "cafe.part00-0.bin",
+      "bytes": 6291456
+    },
+    {
+      "file": "cafe.part00-1.bin",
+      "bytes": 6291456
+    },
+    {
+      "file": "cafe.part01-0.bin",
+      "bytes": 6291456
+    },
+    {
+      "file": "cafe.part01-1.bin",
+      "bytes": 6291456
+    },
+    {
+      "file": "cafe.part02-0.bin",
+      "bytes": 6291456
+    },
+    {
+      "file": "cafe.part02-1.bin",
+      "bytes": 6291456
+    },
+    {
+      "file": "cafe.part03.bin",
+      "bytes": 4226088
+    }
+  ]
+}

@@ -1,37 +1,30 @@
 <!doctype html>
-<html lang="en">
+<html lang="ro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111211">
-<meta name="robots" content="noindex,nofollow">
-<meta name="description" content="INTERNETU, a Romanian underground techno project by Andrei and Vlad.">
-<title>INTERNETU.exe · Internet Café</title>
+<meta name="theme-color" content="#0a0d09">
+<meta name="description" content="INTERNETU.exe — rețea clandestină. Romanian underground techno by Andrei and Vlad.">
+<title>INTERNETU.exe</title>
 <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./src/lab.css">
-<link rel="stylesheet" href="./src/visitor.css?v=bleed1">
-<script type="module" src="./src/visitor.js?v=vending3"></script>
+<link rel="stylesheet" href="./src/visitor.css?v=3d01">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head>
-<body class="visitor">
-<main class="room">
-  <header class="room-title">
-    <p class="eyebrow"><span></span> INTERNET CAFÉ / 01</p>
-    <h1>INTERNETU<span>.exe</span></h1>
-    <p class="room-subtitle">Romanian underground techno</p>
-  </header>
-  <figure class="room-figure">
-    <div class="stage">
-      <div class="monitor" id="monitor">
-        <div class="well"><div class="screen" role="img" aria-label="Illustrated Romanian internet café with rows of computers, a central aisle and two standing characters, Mia and Amy.">
-          <img id="fallback" class="picture" src="./assets/cafe.webp" alt="">
-          <canvas id="display" aria-hidden="true"></canvas><i class="fx-lite" aria-hidden="true"></i>
-        </div></div>
-        <div class="monitor-footer" aria-hidden="true"><span class="monitor-brand">INTERNETU <small>COLOR DISPLAY</small></span><span class="vent"></span><span class="led"></span></div>
-      </div>
-    </div>
-    <figcaption class="room-caption"><span><i></i> CAFÉ PREVIEW</span><span>Listening stations not open yet.</span></figcaption>
-  </figure>
-  <footer class="room-credit">An independent project by Andrei &amp; Vlad.</footer>
+<body>
+<main>
+  <header><h1>INTERNETU<span>.exe</span></h1></header>
+  <section id="stage" aria-label="Interactive internet café">
+    <div id="crt" class="on" aria-hidden="true"></div>
+    <div id="loading" role="status"><strong id="status">SE ÎNCARCĂ...</strong><progress id="progress" max="100" value="0" aria-label="Loading café"></progress><div id="error">Conexiune la rețea...</div><button id="fallback" type="button" hidden>View café image</button></div>
+  </section>
+  <footer>
+    <nav aria-label="Camera views"><button data-view="left" aria-pressed="false">LEFT</button><button data-view="room" class="active" aria-pressed="true">CENTRE</button><button data-view="right" aria-pressed="false">RIGHT</button><button data-view="back" aria-pressed="false">BACK</button></nav>
+    <div class="motion"><label><input id="motion" type="checkbox" checked><span id="motion-label">Mouse parallax</span></label><button id="tilt" type="button" hidden>Enable tilt</button><small id="tilt-status" aria-live="polite" hidden></small></div>
+  </footer>
 </main>
+<script type="module">
+const stage=document.querySelector('#stage'),loading=document.querySelector('#loading'),fallback=document.querySelector('#fallback');fallback.onclick=()=>{stage.classList.add('failed');loading.style.display='none';};
+import('./src/viewer.js?v=3d01').catch(e=>{console.error(e);stage.classList.add('failed');document.querySelector('#status').textContent='CONEXIUNE INSTABILĂ';document.querySelector('#error').textContent='3D unavailable. You can still view the café.';document.querySelector('#progress').hidden=true;fallback.hidden=false;});
+</script>
 </body>
 </html>
