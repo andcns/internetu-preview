@@ -1,4 +1,4 @@
-// One transparent, procedural smoke ribbon; no particle textures or per-frame allocations.
+// One opaque, inked procedural smoke cutout; no particle textures or per-frame allocations.
 // Source-art pixels: cigarette ember at (222,824) on the 1024 x 1536 cutout.
 export function installMiaSmoke(T,spec,anchor,material,original,floorY){
  const w=spec.sourceWidth??1024,h=spec.sourceHeight??1536,s=spec.height/h;
@@ -12,34 +12,43 @@ export function installMiaSmoke(T,spec,anchor,material,original,floorY){
  material.map=clean;material.needsUpdate=true;
  const uniforms={uTime:{value:0}};
  const mat=new T.ShaderMaterial({
-  uniforms,transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,toneMapped:false,
+  uniforms,transparent:false,depthTest:true,depthWrite:true,side:T.DoubleSide,toneMapped:false,
   vertexShader:`varying vec2 vUv;
    void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
   fragmentShader:`varying vec2 vUv;uniform float uTime;
    void main(){
     float y=vUv.y;
-    // Stepped cel layers and billowing side lobes, advected continuously upward.
+    // Continuous rising curls, with a closed, rounded upper tip rather than alpha fading.
     float t=y*12.0-uTime*1.75;
     float spread=smoothstep(0.0,0.36,y);
     float centre=0.60-0.20*y+spread*(0.12*sin(t)+0.045*sin(t*2.0+0.9));
     float swell=0.82+0.22*sin(t*1.65+0.5)+0.09*sin(t*3.3);
-    float width=mix(0.026,0.24,pow(y,0.72))*mix(1.0,swell,spread);
-    float dx=(vUv.x-centre)/width;
-    float shape=abs(dx+0.10*sin(t*2.0));
-    float aa=clamp(fwidth(shape),0.018,0.11);
-    float coverage=1.0-smoothstep(1.0-aa,1.0+aa,shape);
-    // A continuous darker contour and two flat, opaque-looking interior tones.
-    float body=1.0-smoothstep(0.81-aa,0.81+aa,shape);
-    float coreOffset=0.25*sin(t+0.9)-0.13;
-    float coreShape=abs(dx-coreOffset);
-    float highlight=1.0-smoothstep(0.43-aa,0.43+aa,coreShape);
-    float accent=highlight*(0.82+0.18*sin(t*1.1));
-    vec3 smoke=mix(vec3(0.21,0.24,0.24),vec3(0.48,0.53,0.53),body);
-    smoke=mix(smoke,vec3(0.73,0.77,0.75),accent*body);
-    float fade=smoothstep(0.0,0.012,y)*(1.0-smoothstep(0.72,1.0,y));
-    float alpha=coverage*0.69*fade;
-    if(alpha<0.005)discard;
-    gl_FragColor=vec4(smoke,alpha);
+    float cap=clamp((y-0.80)/0.20,0.0,1.0);
+    float taper=sqrt(max(0.0001,1.0-cap*cap));
+    float width=mix(0.026,0.24,pow(y,0.72))*mix(1.0,swell,spread)*taper;
+    float dx=(vUv.x-centre)/max(width,0.001);
+    float shape=abs(dx+0.10*sin(t*2.0)*spread);
+    float aa=clamp(fwidth(shape),0.012,0.14);
+    // Crisp opaque silhouette; a black ink border is drawn INSIDE the shape.
+    if(shape>1.0||y>=0.998)discard;
+    float border=1.0-smoothstep(0.76-aa*0.5,0.76+aa*0.5,shape);
+    float shade=1.0-smoothstep(0.53-aa,0.53+aa,dx+0.27*sin(t+0.4));
+    vec3 ink=vec3(0.035,0.039,0.038);
+    vec3 fill=mix(vec3(0.43,0.48,0.47),vec3(0.80,0.84,0.80),shade);
+    // Broken S-shaped strokes follow the rising billows.
+    float phase=fract(t/6.2831853);
+    float arcA=smoothstep(0.06,0.16,phase)*(1.0-smoothstep(0.62,0.76,phase));
+    float phaseB=fract(phase+0.48);
+    float arcB=smoothstep(0.10,0.20,phaseB)*(1.0-smoothstep(0.52,0.64,phaseB));
+    float lineA=abs(dx-(-0.28+0.33*sin(t*1.0+0.3)));
+    float lineB=abs(dx-(0.39+0.20*sin(t+1.8)));
+    float stroke=max(0.045,min(0.12,aa*0.95));
+    float detailA=(1.0-smoothstep(stroke,stroke+aa*0.65,lineA))*arcA;
+    float detailB=(1.0-smoothstep(stroke*0.70,stroke*0.70+aa*0.65,lineB))*arcB;
+    float detail=max(detailA,detailB*0.85)*smoothstep(0.11,0.23,y)*(1.0-smoothstep(0.91,0.98,y));
+    fill=mix(fill,vec3(0.075,0.085,0.08),detail);
+    vec3 smoke=mix(ink,fill,border);
+    gl_FragColor=vec4(smoke,1.0);
     #include <colorspace_fragment>
    }`
  });

@@ -42,7 +42,7 @@ if(canFullscreen){
  stage.addEventListener('click',e=>{if(!attempted&&e.isTrusted&&!e.target.closest('#tilt,#fullscreen,#fallback'))enter();});
  document.addEventListener('fullscreenchange',syncFullscreen);syncFullscreen();
 }
-import('./src/viewer.js?v=3d20').catch(e=>{console.error(e);stage.classList.add('failed');document.querySelector('#status').textContent='CONEXIUNE INSTABILĂ';document.querySelector('#error').textContent='3D unavailable. You can still view the café.';document.querySelector('#progress').hidden=true;fallback.hidden=false;});
+import('./src/viewer.js?v=3d21').catch(e=>{console.error(e);stage.classList.add('failed');document.querySelector('#status').textContent='CONEXIUNE INSTABILĂ';document.querySelector('#error').textContent='3D unavailable. You can still view the café.';document.querySelector('#progress').hidden=true;fallback.hidden=false;});
 </script>
 </body>
 </html>
