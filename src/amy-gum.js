@@ -1,0 +1,83 @@
+// A 10-second loop with a 3.75-second stepped animation at 8 fps.
+export const GUM_FPS=8;
+export const GUM_PERIOD=10;
+export function gumFrame(seconds){
+ const frame=Math.floor(Math.max(0,seconds)*GUM_FPS)%(GUM_PERIOD*GUM_FPS);
+ if(frame<8||frame>=30)return {stage:'idle',frame:0};
+ if(frame<14)return {stage:'small',frame:0};
+ if(frame<20)return {stage:'medium',frame:0};
+ if(frame<26)return {stage:'big',frame:0};
+ return {stage:'pop',frame:frame-26};
+}
+function canvas(w,h){
+ const c=document.createElement('canvas');c.width=w;c.height=h;return c;
+}
+// Composite only the edited mouth region, retaining the approved original
+// artwork and its existing cutout everywhere else.
+function mouthTexture(T,original,edited){
+ const c=canvas(1024,1536),ctx=c.getContext('2d');
+ ctx.drawImage(original.image,0,0,1024,1536);
+ const patch=canvas(100,100),p=patch.getContext('2d');
+ p.drawImage(edited.image,440,178,100,100,0,0,100,100);
+ const mask=p.createRadialGradient(50,50,31,50,50,43);
+ mask.addColorStop(0,'rgba(255,255,255,1)');mask.addColorStop(1,'rgba(255,255,255,0)');
+ p.globalCompositeOperation='destination-in';p.fillStyle=mask;p.fillRect(0,0,100,100);
+ ctx.save();ctx.translate(440,178);ctx.globalCompositeOperation='destination-out';
+ const removal=ctx.createRadialGradient(50,50,31,50,50,43);
+ removal.addColorStop(0,'rgba(255,255,255,1)');removal.addColorStop(1,'rgba(255,255,255,0)');
+ ctx.fillStyle=removal;ctx.fillRect(0,0,100,100);ctx.restore();
+ ctx.globalCompositeOperation='lighter';ctx.drawImage(patch,440,178);ctx.globalCompositeOperation='source-over';
+ const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=2;
+ return texture;
+}
+function paintBubble(ctx,r){
+ const x=80-r*.28,y=80+r*.38;
+ ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+ ctx.fillStyle='#ed83ac';ctx.fill();ctx.strokeStyle='#9e4a73';ctx.lineWidth=1.9;ctx.stroke();
+ ctx.beginPath();ctx.ellipse(x-r*.11,y-r*.19,r*.77,r*.65,-.35,0,Math.PI*2);
+ ctx.fillStyle='#f6a9c7';ctx.fill();
+ ctx.beginPath();ctx.ellipse(x-r*.36,y-r*.48,r*.22,r*.15,-.5,0,Math.PI*2);
+ ctx.fillStyle='#ffe1ed';ctx.fill();
+ ctx.beginPath();ctx.arc(x,y,r*.83,.25,1.65);ctx.strokeStyle='#fbb0cf';ctx.lineWidth=1.4;ctx.stroke();
+}
+function paintPop(ctx,frame){
+ const t=frame/4;
+ // Irregular pink gum flecks and a short broken ring. All in the same
+ // texture, so the pop costs just one quad, not individual particles.
+ const x=71,y=92;
+ for(let i=0;i<10;i++){
+  const a=(i/10)*Math.PI*2+(i%2)*.18;
+  const d=20+t*(31+(i%3)*6);
+  ctx.save();ctx.translate(x+Math.cos(a)*d,y+Math.sin(a)*d+10*t*t);
+  ctx.rotate(a+.8);ctx.globalAlpha=1-t;
+  ctx.fillStyle=i%3===0?'#ffd2e5':i%3===1?'#f794ba':'#d45c91';
+  const n=4+(i%3)*2;ctx.beginPath();
+  ctx.moveTo(-n*.5,-n*.24);ctx.lineTo(n*.75,-n*.1);ctx.lineTo(n*.07,n*.53);ctx.closePath();ctx.fill();
+  ctx.restore();
+ }
+ if(frame===0){ctx.save();ctx.strokeStyle='#ffb9d8';ctx.lineWidth=2;for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(x,y,30,i*1.26,i*1.26+.62);ctx.stroke();}ctx.restore();}
+}
+export function installAmyGum(T,spec,anchor,material,original,edited,floorY){
+ material.map=mouthTexture(T,original,edited);material.needsUpdate=true;
+ const c=canvas(160,160),ctx=c.getContext('2d'),tex=new T.CanvasTexture(c);
+ tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=2;
+ const gumMat=new T.MeshBasicMaterial({map:tex,color:spec.tint,transparent:true,alphaTest:.04,depthWrite:false,side:T.DoubleSide});
+ const s=spec.height/1536;
+ const gum=new T.Mesh(new T.PlaneGeometry(160*s,160*s),gumMat);
+ gum.name='Amy stepped bubblegum and pop';
+ gum.position.set((503-spec.anchorX)*s,floorY+(spec.feetY-216)*s,.008);
+ gum.visible=false;gum.renderOrder=2;anchor.add(gum);
+ let started=null,last='';
+ return {update(visible,now){
+  if(!visible){started=null;last='';gum.visible=false;return;}
+  if(started===null)started=now;
+  const f=gumFrame((now-started)/1000),key=f.stage+':'+f.frame;
+  if(key===last)return;last=key;
+  gum.visible=f.stage!=='idle';
+  if(!gum.visible)return;
+  ctx.clearRect(0,0,160,160);
+  if(f.stage==='pop')paintPop(ctx,f.frame);
+  else paintBubble(ctx,{small:13,medium:22,big:32}[f.stage]);
+  tex.needsUpdate=true;
+ }};
+}
