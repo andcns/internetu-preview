@@ -24,7 +24,7 @@
 </main>
 <script type="module">
 const stage=document.querySelector('#stage'),loading=document.querySelector('#loading'),fallback=document.querySelector('#fallback');fallback.onclick=()=>{stage.classList.add('failed');loading.style.display='none';};
-import('./src/viewer.js?v=3d06').catch(e=>{console.error(e);stage.classList.add('failed');document.querySelector('#status').textContent='CONEXIUNE INSTABILĂ';document.querySelector('#error').textContent='3D unavailable. You can still view the café.';document.querySelector('#progress').hidden=true;fallback.hidden=false;});
+import('./src/viewer.js?v=3d07').catch(e=>{console.error(e);stage.classList.add('failed');document.querySelector('#status').textContent='CONEXIUNE INSTABILĂ';document.querySelector('#error').textContent='3D unavailable. You can still view the café.';document.querySelector('#progress').hidden=true;fallback.hidden=false;});
 </script>
 </body>
 </html>
