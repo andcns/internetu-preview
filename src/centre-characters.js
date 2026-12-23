@@ -11,7 +11,7 @@ export const CENTRE_ACTORS=Object.freeze([
 ]);
 // Dedicated right-camera pose, placed on the aisle side of Andrei's chair.
 const SIDE_ACTORS=Object.freeze([
- {name:'Amy right',file:'amy-right-knees-v2.webp',view:'right',x:1.20,z:2.48,height:1.48,sourceWidth:1024,sourceHeight:1536,anchorX:442,feetY:1533,shoes:[[320,1530],[563,1517]],tint:0xb8b9a8,gumMouth:[862,291],gumProfile:true,shadowYaw:-0.302}
+ {name:'Amy right',file:'amy-right-knees-v2.webp',view:'right',x:1.50,z:1.25,height:1.48,sourceWidth:1024,sourceHeight:1536,anchorX:442,feetY:1533,shoes:[[320,1530],[563,1517]],tint:0xb8b9a8,gumMouth:[862,291],gumProfile:true,shadowYaw:-0.276}
 ]);
 export function actorGeometry(spec,floorY){
  const w=spec.sourceWidth??1024,h=spec.sourceHeight??1536,scale=spec.height/h;
