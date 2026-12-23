@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
 import {makeCelUniforms,installCelShader,createOutlinePass,PRESETS} from './anime-shader.js';
-import {setupParallax} from './parallax.js';
-import {addCentreCharacters} from './centre-characters.js?v=15';
+import {setupParallax} from './parallax.js?v=2';
+import {addCentreCharacters} from './centre-characters.js?v=16';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 const $=s=>document.querySelector(s),stage=$('#stage'),mobile=matchMedia('(pointer: coarse)').matches; const renderer=new THREE.WebGLRenderer({antialias:!mobile,powerPreference:'high-performance'});
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;stage.prepend(renderer.domElement);
@@ -11,7 +11,10 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x090b09);rendere
 const views={room:[[0,1.65,6.95],[0,1.5,-1.6],64],left:[[-0.67,1.55,4.65],[-2.28,1.04,2.70],60],right:[[0.67,1.55,4.18],[2.30,1.04,2.24],60],back:[[-.25,1.55,1.8],[.36,1.06,-.87],50]};
 let view='room',pointer=new THREE.Vector2(),target=new THREE.Vector3(...views.room[1]);camera.position.set(...views.room[0]);camera.lookAt(target);
 function resize(){const r=stage.getBoundingClientRect();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobile?1.5:2));renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();}new ResizeObserver(resize).observe(stage);resize();
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));});});
+const arrows=[...document.querySelectorAll('[data-view]')];
+function syncArrows(){for(const b of arrows){b.hidden=b.dataset.view===view;}}
+arrows.forEach(b=>b.onclick=()=>{view=b.dataset.view;syncArrows();});
+syncArrows();
 const motionControl=setupParallax({stage,pointer,mobile,enabled:$('#motion'),button:$('#tilt'),status:$('#tilt-status'),label:$('#motion-label')});
 renderer.domElement.style.filter='brightness(1.12)';$('#crt').classList.add('on');
 const loading=new KTX2Loader().setTranscoderPath('https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/libs/basis/').detectSupport(renderer).setWorkerLimit(2);const loader=new GLTFLoader().setKTX2Loader(loading).setMeshoptDecoder(MeshoptDecoder);

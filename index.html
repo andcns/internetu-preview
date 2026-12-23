@@ -7,24 +7,44 @@
 <meta name="description" content="INTERNETU.exe — rețea clandestină. Romanian underground techno by Andrei and Vlad.">
 <title>INTERNETU.exe</title>
 <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./src/visitor.css?v=3d17">
+<link rel="stylesheet" href="./src/visitor.css?v=3d19">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head>
 <body>
 <main>
-  <header><h1>INTERNETU<span>.exe</span></h1></header>
   <section id="stage" aria-label="Interactive internet café">
     <div id="crt" class="on" aria-hidden="true"></div>
     <div id="loading" role="status"><strong id="status">SE ÎNCARCĂ...</strong><progress id="progress" max="100" value="0" aria-label="Loading café"></progress><div id="error">Conexiune la rețea...</div><button id="fallback" type="button" hidden>View café image</button></div>
+    <header><h1>INTERNETU<span>.exe</span></h1></header>
+    <nav aria-label="Camera views" class="scene-nav">
+      <button class="scene-arrow left" data-view="left" aria-label="Look left" title="Look left">❮</button>
+      <button class="scene-arrow right" data-view="right" aria-label="Look right" title="Look right">❯</button>
+      <button class="scene-arrow back" data-view="back" aria-label="Look towards the lounge" title="Look towards the lounge">⌃</button>
+      <button class="scene-arrow centre" data-view="room" aria-label="Return to centre" title="Return to centre" hidden>⌄</button>
+    </nav>
+    <div class="scene-tools">
+      <input id="motion" type="checkbox" checked hidden><span id="motion-label" hidden>Mouse parallax</span>
+      <button id="tilt" type="button" aria-label="Enable or recenter tilt" title="Enable or recenter tilt" hidden>◎</button>
+      <button id="fullscreen" type="button" aria-label="Enter fullscreen" title="Enter fullscreen" hidden>⛶</button>
+      <small id="tilt-status" aria-live="polite" class="sr-only" hidden></small>
+    </div>
   </section>
-  <footer>
-    <nav aria-label="Camera views"><button data-view="left" aria-pressed="false">LEFT</button><button data-view="room" class="active" aria-pressed="true">CENTRE</button><button data-view="right" aria-pressed="false">RIGHT</button><button data-view="back" aria-pressed="false">BACK</button></nav>
-    <div class="motion"><label><input id="motion" type="checkbox" checked><span id="motion-label">Mouse parallax</span></label><button id="tilt" type="button" hidden>Enable tilt</button><small id="tilt-status" aria-live="polite" hidden></small></div>
-  </footer>
 </main>
 <script type="module">
 const stage=document.querySelector('#stage'),loading=document.querySelector('#loading'),fallback=document.querySelector('#fallback');fallback.onclick=()=>{stage.classList.add('failed');loading.style.display='none';};
-import('./src/viewer.js?v=3d18').catch(e=>{console.error(e);stage.classList.add('failed');document.querySelector('#status').textContent='CONEXIUNE INSTABILĂ';document.querySelector('#error').textContent='3D unavailable. You can still view the café.';document.querySelector('#progress').hidden=true;fallback.hidden=false;});
+// Browsers require a genuine user interaction to enter native fullscreen.
+const fs=document.querySelector('#fullscreen');
+const canFullscreen=typeof document.documentElement.requestFullscreen==='function'&&document.fullscreenEnabled!==false;
+let attempted=false;
+function syncFullscreen(){const active=!!document.fullscreenElement;fs.textContent=active?'⊡':'⛶';fs.setAttribute('aria-label',active?'Exit fullscreen':'Enter fullscreen');fs.title=active?'Exit fullscreen':'Enter fullscreen';}
+if(canFullscreen){
+ fs.hidden=false;
+ const enter=()=>{attempted=true;return document.documentElement.requestFullscreen().catch(()=>{});};
+ fs.addEventListener('click',()=>{attempted=true;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else enter();});
+ stage.addEventListener('click',e=>{if(!attempted&&e.isTrusted&&!e.target.closest('#tilt,#fullscreen,#fallback'))enter();});
+ document.addEventListener('fullscreenchange',syncFullscreen);syncFullscreen();
+}
+import('./src/viewer.js?v=3d19').catch(e=>{console.error(e);stage.classList.add('failed');document.querySelector('#status').textContent='CONEXIUNE INSTABILĂ';document.querySelector('#error').textContent='3D unavailable. You can still view the café.';document.querySelector('#progress').hidden=true;fallback.hidden=false;});
 </script>
 </body>
 </html>

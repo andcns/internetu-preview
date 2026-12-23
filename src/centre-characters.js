@@ -1,3 +1,4 @@
+import {installMiaSmoke} from './mia-smoke.js?v=1';
 import {installAmyGum} from './amy-gum.js?v=3';
 // Original alpha-masked art, with world-space floor contact and room-scale height.
 // The cafe and the characters share the same render target/CRT pass.
@@ -47,13 +48,16 @@ export async function addCentreCharacters(T,scene,world,root){
    const anchor=new T.Group();anchor.name=spec.name;anchor.position.set(spec.x,0,spec.z);
    const mat=new T.MeshBasicMaterial({map:tex,color:spec.tint,transparent:true,alphaTest:.12,depthWrite:true,side:T.DoubleSide});
    const plane=new T.Mesh(new T.PlaneGeometry(geo.width,geo.height),mat);plane.position.set(geo.offsetX,geo.centerY,0);anchor.add(plane);group.add(anchor);
-   let gum=null;
+   let gum=null,smoke=null;
    if(spec.name==='Amy'){
     try{
      const edited=await loader.loadAsync(new URL('amy-no-gum-source.webp',root).href);
      gum=installAmyGum(T,spec,anchor,mat,tex,edited,floorY);
      edited.dispose();tex.dispose();
     }catch(error){console.warn('Bubblegum animation unavailable',error);}
+   }
+   if(spec.name==='Mia'){
+    try{smoke=installMiaSmoke(T,spec,anchor,mat,tex,floorY);tex.dispose();}catch(error){console.warn('Cigarette smoke unavailable',error);}
    }
    let deskPose=null;
    if(spec.side){
@@ -66,16 +70,16 @@ export async function addCentreCharacters(T,scene,world,root){
    }
    const shadows=[];
    for(const x of geo.shoeXs){const shadow=new T.Mesh(new T.PlaneGeometry(.20,.35),shadowMaterial);shadow.rotation.x=-Math.PI/2;shadow.position.set(x,floorAt(x,spec.z)+.003,spec.z+.015);shadow.renderOrder=-1;group.add(shadow);shadows.push(shadow);}
-   sprites.push({anchor,spec,shadows,deskPose,gum});
+   sprites.push({anchor,spec,shadows,deskPose,gum,smoke});
   }catch(error){console.warn('Character unavailable: '+spec.name,error);}
  }));
  return {update(view,camera,desired,now=performance.now()){
   const settled=camera.position.distanceTo(desired)<.35;
-  for(const {anchor,spec,shadows,deskPose,gum} of sprites){
+  for(const {anchor,spec,shadows,deskPose,gum,smoke} of sprites){
    const visible=view==='room'&&settled;
    anchor.visible=visible;for(const shadow of shadows)shadow.visible=visible;
    if(deskPose)deskPose.visible=view===spec.sideView&&settled;
-   gum?.update(visible,now);
+   gum?.update(visible,now);smoke?.update(visible,now);
    anchor.rotation.y=Math.atan2(camera.position.x-anchor.position.x,camera.position.z-anchor.position.z);
   }
  }};
