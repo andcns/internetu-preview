@@ -3,7 +3,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
 import {makeCelUniforms,installCelShader,createOutlinePass,PRESETS} from './anime-shader.js';
 import {setupParallax} from './parallax.js';
-import {addCentreCharacters} from './centre-characters.js?v=8';
+import {addCentreCharacters} from './centre-characters.js?v=9';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 const $=s=>document.querySelector(s),stage=$('#stage'),mobile=matchMedia('(pointer: coarse)').matches; const renderer=new THREE.WebGLRenderer({antialias:!mobile,powerPreference:'high-performance'});
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;stage.prepend(renderer.domElement);

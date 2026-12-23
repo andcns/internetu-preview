@@ -4,26 +4,26 @@ export const CENTRE_ACTORS=Object.freeze([
  {name:'Amy',file:'bubblegum.webp',x:-0.40,z:3.62,height:1.68,anchorX:525,feetY:1520,shoes:[[415,1516],[641,1516]],tint:0xb8b9a8},
  {name:'Mia',file:'sunglasses.webp',x:0.42,z:3.88,height:1.73,anchorX:552,feetY:1527,shoes:[[432,1498],[704,1526]],tint:0xb7b7b2},
  // Pelvis anchors match existing monobloc chair positions.
- {name:'Vlad',file:'vlad-near.webp',alternate:'vlad-far.webp',sideView:'left',sideCamera:[-.67,4.65],x:-1.764,z:3.162,height:1.44,sourceWidth:1199,sourceHeight:1312,anchorX:735,feetY:1295,shoes:[],tint:0xb8b9a9,side:{height:1.60}},
- {name:'Andrei',file:'andrei-near.webp',alternate:'andrei-far.webp',sideView:'right',sideCamera:[.67,4.18],x:1.763,z:2.694,height:1.45,sourceWidth:1199,sourceHeight:1312,anchorX:475,feetY:1298,shoes:[],tint:0xb8b9a9,side:{height:1.60}}
+ {name:'Vlad',file:'vlad-near.webp',alternate:'vlad-far.webp',sideView:'left',sideCamera:[-.67,4.65],x:-1.764,z:3.162,height:1.44,sourceWidth:1199,sourceHeight:1312,anchorX:735,feetY:1295,shoes:[],tint:0xb8b9a9,side:{"file":"vlad-relaxed-v1.webp","sourceWidth":1199,"sourceHeight":1312,"anchorX":760,"headY":22,"feetY":1295,"height":1.54,"yaw":0.22}},
+ {name:'Andrei',file:'andrei-near.webp',alternate:'andrei-far.webp',sideView:'right',sideCamera:[.67,4.18],x:1.763,z:2.694,height:1.45,sourceWidth:1199,sourceHeight:1312,anchorX:475,feetY:1298,shoes:[],tint:0xb8b9a9,side:{"file":"andrei-relaxed-v1.webp","sourceWidth":1199,"sourceHeight":1312,"anchorX":430,"headY":12,"feetY":1295,"height":1.6,"yaw":-0.634}}
 ]);
 export function actorGeometry(spec,floorY){
  const w=spec.sourceWidth??1024,h=spec.sourceHeight??1536,scale=spec.height/h;
  return {width:w*scale,height:spec.height,offsetX:(w/2-spec.anchorX)*scale,centerY:floorY+(spec.feetY-h/2)*scale,shoeXs:spec.shoes.map(([x])=>spec.x+(x-spec.anchorX)*scale)};
 }
-// Reuse the exact centre illustration on a rigid side-facing quad.
-// Only whole-sprite uniform scale is adjusted to fit the desk; no arm warps.
+// Relaxed dedicated side illustrations on rigid quads.
+// The chair anchors, floor contact and side-camera orientation are fitted independently.
 function makeDeskPose(T,spec,material,floorY){
  const side=spec.side;
- const yaw=Math.atan2(spec.sideCamera[0]-spec.x,spec.sideCamera[1]-spec.z);
- const w=spec.sourceWidth,h=spec.sourceHeight;
- const s=side.height/h;
+ const yaw=side.yaw??Math.atan2(spec.sideCamera[0]-spec.x,spec.sideCamera[1]-spec.z);
+ const w=side.sourceWidth,h=side.sourceHeight;
+ const s=side.height/(side.feetY-side.headY);
  const anchor=new T.Group();
- anchor.name=spec.name+' original seated pose, side view';
+ anchor.name=spec.name+' relaxed seated side pose';
  anchor.position.set(spec.x+(side.dx??0),0,spec.z+(side.dz??0));
  anchor.rotation.y=yaw;
  const plane=new T.Mesh(new T.PlaneGeometry(w*s,h*s),material);
- plane.position.set((w/2-spec.anchorX)*s,floorY+(spec.feetY-h/2)*s,0);
+ plane.position.set((w/2-side.anchorX)*s,floorY+(side.feetY-h/2)*s,0);
  anchor.add(plane);anchor.visible=false;
  return anchor;
 }
@@ -46,9 +46,15 @@ export async function addCentreCharacters(T,scene,world,root){
    const anchor=new T.Group();anchor.name=spec.name;anchor.position.set(spec.x,0,spec.z);
    const mat=new T.MeshBasicMaterial({map:tex,color:spec.tint,transparent:true,alphaTest:.12,depthWrite:true,side:T.DoubleSide});
    const plane=new T.Mesh(new T.PlaneGeometry(geo.width,geo.height),mat);plane.position.set(geo.offsetX,geo.centerY,0);anchor.add(plane);group.add(anchor);
-   // Same texture and material in centre and side views: no extra GPU textures.
-   const deskPose=spec.side?makeDeskPose(T,spec,mat,floorY):null;
-   if(deskPose)group.add(deskPose);
+   let deskPose=null;
+   if(spec.side){
+    try{
+     const sideTex=await loader.loadAsync(new URL(spec.side.file,root).href);
+     sideTex.colorSpace=T.SRGBColorSpace;sideTex.anisotropy=2;
+     const sideMat=mat.clone();sideMat.map=sideTex;
+     deskPose=makeDeskPose(T,spec,sideMat,floorY);group.add(deskPose);
+    }catch(error){console.warn('Side illustration unavailable: '+spec.name,error);}
+   }
    const shadows=[];
    for(const x of geo.shoeXs){const shadow=new T.Mesh(new T.PlaneGeometry(.20,.35),shadowMaterial);shadow.rotation.x=-Math.PI/2;shadow.position.set(x,floorAt(x,spec.z)+.003,spec.z+.015);shadow.renderOrder=-1;group.add(shadow);shadows.push(shadow);}
    sprites.push({anchor,spec,shadows,deskPose});
