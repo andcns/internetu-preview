@@ -1,6 +1,7 @@
-// A 10-second loop with a 3.75-second stepped animation at 8 fps.
+// A 7.5-second loop with a 3.75-second stepped animation at 8 fps.
 export const GUM_FPS=8;
-export const GUM_PERIOD=10;
+export const GUM_SCALE=2.25;
+export const GUM_PERIOD=7.5;
 export function gumFrame(seconds){
  const frame=Math.floor(Math.max(0,seconds)*GUM_FPS)%(GUM_PERIOD*GUM_FPS);
  if(frame<8||frame>=30)return {stage:'idle',frame:0};
@@ -63,7 +64,7 @@ export function installAmyGum(T,spec,anchor,material,original,edited,floorY){
  tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=2;
  const gumMat=new T.MeshBasicMaterial({map:tex,color:spec.tint,transparent:true,alphaTest:.04,depthWrite:false,side:T.DoubleSide});
  const s=spec.height/1536;
- const gum=new T.Mesh(new T.PlaneGeometry(160*s,160*s),gumMat);
+ const gum=new T.Mesh(new T.PlaneGeometry(160*s*GUM_SCALE,160*s*GUM_SCALE),gumMat);
  gum.name='Amy stepped bubblegum and pop';
  gum.position.set((503-spec.anchorX)*s,floorY+(spec.feetY-216)*s,.008);
  gum.visible=false;gum.renderOrder=2;anchor.add(gum);
