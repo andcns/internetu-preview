@@ -2,7 +2,8 @@
 // Source-art pixels: cigarette ember at (222,824) on the 1024 x 1536 cutout.
 export function installMiaSmoke(T,spec,anchor,material,original,floorY){
  const w=spec.sourceWidth??1024,h=spec.sourceHeight??1536,s=spec.height/h;
- // Remove only the painted smoke, preserving the hand, cigarette and ember.
+ // Only the original centre pose has painted smoke to remove.
+ if(!spec.smokeEmber){
  const c=document.createElement('canvas');c.width=w;c.height=h;
  const ctx=c.getContext('2d');ctx.drawImage(original.image,0,0,w,h);
  ctx.globalCompositeOperation='destination-out';ctx.beginPath();
@@ -10,6 +11,7 @@ export function installMiaSmoke(T,spec,anchor,material,original,floorY){
  ctx.lineTo(232,806);ctx.lineTo(226,817);ctx.lineTo(213,821);ctx.lineTo(156,821);ctx.closePath();ctx.fill();
  const clean=new T.CanvasTexture(c);clean.colorSpace=T.SRGBColorSpace;clean.anisotropy=2;
  material.map=clean;material.needsUpdate=true;
+ }
  const uniforms={uTime:{value:0}};
  const mat=new T.ShaderMaterial({
   uniforms,transparent:false,depthTest:true,depthWrite:true,side:T.DoubleSide,toneMapped:false,
@@ -52,11 +54,12 @@ export function installMiaSmoke(T,spec,anchor,material,original,floorY){
     #include <colorspace_fragment>
    }`
  });
- // Match the top of Mia's head (source y=12) without moving the ember.
- const width=.68,height=(824-12)*s;
+ // Reuse the same plume shader; the cigarette and head landmarks vary by pose.
+ const [emberX,emberY]=spec.smokeEmber??[222,824];
+ const width=spec.smokeWidth??.68,height=(emberY-(spec.smokeTop??12))*s;
  const plume=new T.Mesh(new T.PlaneGeometry(width,height),mat);
  plume.name='Mia continuous cigarette smoke';
- plume.position.set((222-spec.anchorX)*s+(.5-.60)*width,floorY+(spec.feetY-824)*s+height/2,.014);
+ plume.position.set((emberX-spec.anchorX)*s+(.5-.60)*width,floorY+(spec.feetY-emberY)*s+height/2,.014);
  plume.renderOrder=4;plume.visible=false;anchor.add(plume);
  return {update(visible,now){plume.visible=visible;if(visible)uniforms.uTime.value=now*.001;}};
 }
