@@ -4,8 +4,8 @@ export const CENTRE_ACTORS=Object.freeze([
  {name:'Amy',file:'bubblegum.webp',x:-0.40,z:3.62,height:1.68,anchorX:525,feetY:1520,shoes:[[415,1516],[641,1516]],tint:0xb8b9a8},
  {name:'Mia',file:'sunglasses.webp',x:0.42,z:3.88,height:1.73,anchorX:552,feetY:1527,shoes:[[432,1498],[704,1526]],tint:0xb7b7b2},
  // Pelvis anchors match existing monobloc chair positions.
- {name:'Vlad',file:'vlad-near.webp',alternate:'vlad-far.webp',sideView:'left',sideCamera:[-.67,4.65],x:-1.764,z:3.162,height:1.44,sourceWidth:1199,sourceHeight:1312,anchorX:735,feetY:1295,shoes:[],tint:0xb8b9a9,side:{"file":"vlad-side-v2.webp","sourceWidth":1199,"sourceHeight":1312,"anchorX":730,"headY":12,"feetY":1294,"height":1.53}},
- {name:'Andrei',file:'andrei-near.webp',alternate:'andrei-far.webp',sideView:'right',sideCamera:[.67,4.18],x:1.763,z:2.694,height:1.45,sourceWidth:1199,sourceHeight:1312,anchorX:475,feetY:1298,shoes:[],tint:0xb8b9a9,side:{"file":"andrei-side-v2.webp","sourceWidth":1199,"sourceHeight":1312,"anchorX":430,"headY":12,"feetY":1295,"height":1.57}}
+ {name:'Vlad',file:'vlad-near.webp',alternate:'vlad-far.webp',sideView:'left',sideCamera:[-.67,4.65],x:-1.764,z:3.162,height:1.44,sourceWidth:1199,sourceHeight:1312,anchorX:735,feetY:1295,shoes:[],tint:0xb8b9a9,side:{"file":"vlad-side-v3.webp","sourceWidth":1199,"sourceHeight":1312,"anchorX":730,"headY":12,"feetY":1294,"height":1.53}},
+ {name:'Andrei',file:'andrei-near.webp',alternate:'andrei-far.webp',sideView:'right',sideCamera:[.67,4.18],x:1.763,z:2.694,height:1.45,sourceWidth:1199,sourceHeight:1312,anchorX:475,feetY:1298,shoes:[],tint:0xb8b9a9,side:{"file":"andrei-side-v3.webp","sourceWidth":1199,"sourceHeight":1312,"anchorX":430,"headY":12,"feetY":1295,"height":1.57}}
 ]);
 export function actorGeometry(spec,floorY){
  const w=spec.sourceWidth??1024,h=spec.sourceHeight??1536,scale=spec.height/h;
