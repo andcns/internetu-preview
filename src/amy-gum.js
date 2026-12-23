@@ -59,7 +59,7 @@ function paintPop(ctx,frame,profile=false){
  if(frame===0){ctx.save();ctx.strokeStyle='#ffb9d8';ctx.lineWidth=2;for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(x,y,30,i*1.26,i*1.26+.62);ctx.stroke();}ctx.restore();}
 }
 // For the right view only, intersect the camera ray with Andrei's posed quad.
-// Sample his source alpha at the intersected point: the gum and Amy must
+// Sample his source alpha at the intersected point: the gum must
 // disappear behind his opaque silhouette, regardless of billboard depth.
 function maskBehindActor(T,material,occluder){
  const map=occluder.material.map;
@@ -111,7 +111,7 @@ export function installAmyGum(T,spec,anchor,material,original,edited,floorY){
  gum.position.set((mouthX-spec.anchorX)*s,floorY+(spec.feetY-mouthY)*s,.008);
  gum.visible=false;gum.renderOrder=2;anchor.add(gum);
  let started=null,last='';
- return {setOccluder(occluder){if(spec.gumProfile){maskBehindActor(T,gumMat,occluder);maskBehindActor(T,material,occluder);}},update(visible,now){
+ return {setOccluder(occluder){if(spec.gumProfile){maskBehindActor(T,gumMat,occluder);}},update(visible,now){
   if(!visible){started=null;last='';gum.visible=false;return;}
   if(started===null)started=now;
   const f=gumFrame((now-started)/1000),key=f.stage+':'+f.frame;
