@@ -58,6 +58,45 @@ function paintPop(ctx,frame,profile=false){
  }
  if(frame===0){ctx.save();ctx.strokeStyle='#ffb9d8';ctx.lineWidth=2;for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(x,y,30,i*1.26,i*1.26+.62);ctx.stroke();}ctx.restore();}
 }
+// For the right view only, intersect the camera ray with Andrei's posed quad.
+// Sample his source alpha at the intersected point: the gum and Amy must
+// disappear behind his opaque silhouette, regardless of billboard depth.
+function maskBehindActor(T,material,occluder){
+ const map=occluder.material.map;
+ if(!map)return;
+ occluder.updateWorldMatrix(true,false);
+ const uniforms={
+  uAmyOccluderInverse:{value:new T.Matrix4().copy(occluder.matrixWorld).invert()},
+  uAmyOccluderSize:{value:new T.Vector2(occluder.geometry.parameters.width,occluder.geometry.parameters.height)},
+  uAmyOccluderMap:{value:map}
+ };
+ const prior=material.onBeforeCompile;
+ material.onBeforeCompile=function(shader,renderer){
+  prior.call(this,shader,renderer);
+  Object.assign(shader.uniforms,uniforms);
+  shader.vertexShader='varying vec3 vAmyMaskWorld;\n'+shader.vertexShader;
+  shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+   vAmyMaskWorld=(modelMatrix*vec4(transformed,1.0)).xyz;`);
+  shader.fragmentShader=`varying vec3 vAmyMaskWorld;
+   uniform mat4 uAmyOccluderInverse;
+   uniform vec2 uAmyOccluderSize;
+   uniform sampler2D uAmyOccluderMap;
+  `+shader.fragmentShader;
+  shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
+   vec3 amyRayOrigin=(uAmyOccluderInverse*vec4(cameraPosition,1.0)).xyz;
+   vec3 amyRayPoint=(uAmyOccluderInverse*vec4(vAmyMaskWorld,1.0)).xyz;
+   vec3 amyRay=amyRayPoint-amyRayOrigin;
+   if(abs(amyRay.z)>0.00001){
+    float amyHit=-amyRayOrigin.z/amyRay.z;
+    vec2 amyMaskUV=(amyRayOrigin.xy+amyRay.xy*amyHit)/uAmyOccluderSize+0.5;
+    if(amyHit>0.0&&all(greaterThanEqual(amyMaskUV,vec2(0.0)))&&all(lessThanEqual(amyMaskUV,vec2(1.0)))){
+     if(texture2D(uAmyOccluderMap,amyMaskUV).a>=0.12)discard;
+    }
+   }`);
+ };
+ material.customProgramCacheKey=()=> 'amy-right-alpha-occlusion-v1';
+ material.needsUpdate=true;
+}
 export function installAmyGum(T,spec,anchor,material,original,edited,floorY){
  if(original&&edited){material.map=mouthTexture(T,original,edited);material.needsUpdate=true;}
  const c=canvas(160,160),ctx=c.getContext('2d'),tex=new T.CanvasTexture(c);
@@ -72,7 +111,7 @@ export function installAmyGum(T,spec,anchor,material,original,edited,floorY){
  gum.position.set((mouthX-spec.anchorX)*s,floorY+(spec.feetY-mouthY)*s,.008);
  gum.visible=false;gum.renderOrder=2;anchor.add(gum);
  let started=null,last='';
- return {update(visible,now){
+ return {setOccluder(occluder){if(spec.gumProfile){maskBehindActor(T,gumMat,occluder);maskBehindActor(T,material,occluder);}},update(visible,now){
   if(!visible){started=null;last='';gum.visible=false;return;}
   if(started===null)started=now;
   const f=gumFrame((now-started)/1000),key=f.stage+':'+f.frame;

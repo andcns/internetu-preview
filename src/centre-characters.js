@@ -1,5 +1,5 @@
 import {installMiaSmoke} from './mia-smoke.js?v=5';
-import {installAmyGum} from './amy-gum.js?v=4';
+import {installAmyGum} from './amy-gum.js?v=5';
 // Original alpha-masked art, with world-space floor contact and room-scale height.
 // The cafe and the characters share the same render target/CRT pass.
 export const CENTRE_ACTORS=Object.freeze([
@@ -11,7 +11,7 @@ export const CENTRE_ACTORS=Object.freeze([
 ]);
 // Dedicated right-camera pose, placed on the aisle side of Andrei's chair.
 const SIDE_ACTORS=Object.freeze([
- {name:'Amy right',file:'amy-right-lean-v1.webp',view:'right',x:1.20,z:2.48,height:1.555,sourceWidth:1024,sourceHeight:1536,anchorX:445,feetY:1530,shoes:[[357,1527],[535,1508]],tint:0xb8b9a8,gumMouth:[757,258],gumProfile:true,shadowYaw:-0.302}
+ {name:'Amy right',file:'amy-right-knees-v2.webp',view:'right',x:1.20,z:2.48,height:1.48,sourceWidth:1024,sourceHeight:1536,anchorX:442,feetY:1533,shoes:[[320,1530],[563,1517]],tint:0xb8b9a8,gumMouth:[862,291],gumProfile:true,shadowYaw:-0.302}
 ]);
 export function actorGeometry(spec,floorY){
  const w=spec.sourceWidth??1024,h=spec.sourceHeight??1536,scale=spec.height/h;
@@ -78,6 +78,10 @@ export async function addCentreCharacters(T,scene,world,root){
    sprites.push({anchor,spec,shadows,deskPose,gum,smoke});
   }catch(error){console.warn('Character unavailable: '+spec.name,error);}
  }));
+ // Clip the right-side Amy illustration and gum to Andrei's actual alpha silhouette.
+ // This is intentionally independent of the billboard's physical depth ordering.
+ const andreiPlane=sprites.find(s=>s.spec.name==='Andrei')?.deskPose?.children[0];
+ if(andreiPlane)for(const s of sprites)if(s.spec.gumProfile)s.gum?.setOccluder(andreiPlane);
  return {update(view,camera,desired,now=performance.now()){
   const settled=camera.position.distanceTo(desired)<.35;
   for(const {anchor,spec,shadows,deskPose,gum,smoke} of sprites){
